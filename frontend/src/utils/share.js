@@ -1,6 +1,6 @@
 import i18n from '../i18n'
 import { postForBlob } from '../services/api'
-import { area, date, inr, location, roadDistanceText } from './format'
+import { area, date, inr, location } from './format'
 import { stateLabel } from '../constants/locations'
 import { displayPhone } from './phone'
 import { directionsText } from '../components/forms/DirectionPicker'
@@ -34,7 +34,6 @@ export function shareRows(kind, d, sel, label) {
     add('location', 'location', location(p))
     add('area', 'total_area', area(p.total_area, p.area_unit))
     add('facing', 'facing', directionsText(p.road_facings || (p.facing ? [p.facing] : []), t) || null)
-    add('facing', 'road_distance', roadDistanceText(p, t) || null)
     add('price', 'expected_price', p.total_price ? inr(p.total_price) : null)
     add('negotiable', 'negotiable', p.negotiable ? t('common.yes') : t('common.no'))
     add('description', 'property_details', p.description || p.title)
@@ -53,7 +52,6 @@ export function shareRows(kind, d, sel, label) {
     add('budget', 'budget', budget)
     add('facing', 'facing', directionsText(r.facings || (r.facing ? [r.facing] : []), t) || null)
     if (sel.area && r.area_unit) rows.push([t('share.rows.preferred_unit'), label('area_units', r.area_unit)])
-    if (sel.facing && r.max_road_distance) rows.push([t('share.rows.max_road_distance'), `${r.max_road_distance} ${t(`distance.short.${r.road_distance_unit || 'km'}`)}`])
     add('requirements', 'requirements', r.requirements)
     if (sel.customer_contact) rows.push([t('share.rows.buyer'), `${b.full_name} · ${displayPhone(b.mobile)}`])
     if (sel.notes && b.notes) rows.push([t('share.rows.notes'), b.notes])

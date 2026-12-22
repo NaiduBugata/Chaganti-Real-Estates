@@ -11,11 +11,11 @@ LANGS = {"en": "en", "te": "te"}  # app language -> WhatsApp template language c
 
 # Parameter keys per category, in {{n}} order. "business" and "contact" are always the last two.
 KEYS = {
-    "open_plot": ["title", "location", "dimensions", "plot_area", "road_facing", "road_distance", "price_per_sq_yard", "total_price", "negotiable"],
-    "agricultural_land": ["title", "location", "land_area", "total_area_conv", "road_facing", "road_distance", "price_per_unit", "total_price", "negotiable"],
-    "apartment": ["title", "location", "bhk", "flat_area", "floor", "entrance_facing", "road_distance", "price_per_sft", "total_price", "negotiable"],
-    "commercial_building": ["title", "location", "total_sft", "floors", "land_area", "building_facing", "road_facing", "road_distance", "selling_price", "rent", "negotiable"],
-    "house_villa": ["title", "location", "land_area", "built_up", "entrance_facing", "road_facing", "road_distance", "selling_price", "negotiable"],
+    "open_plot": ["title", "location", "dimensions", "plot_area", "road_facing", "price_per_sq_yard", "total_price", "negotiable"],
+    "agricultural_land": ["title", "location", "land_area", "total_area_conv", "road_facing", "price_per_unit", "total_price", "negotiable"],
+    "apartment": ["title", "location", "bhk", "flat_area", "floor", "entrance_facing", "price_per_sft", "total_price", "negotiable"],
+    "commercial_building": ["title", "location", "total_sft", "floors", "land_area", "building_facing", "road_facing", "selling_price", "rent", "negotiable"],
+    "house_villa": ["title", "location", "land_area", "built_up", "entrance_facing", "road_facing", "selling_price", "negotiable"],
 }
 ICONS = {"location": "📍", "dimensions": "📐", "plot_area": "📏", "road_facing": "🧭", "road_distance": "🛣️", "price_per_sq_yard": "💲",
          "total_price": "💰", "negotiable": "🤝", "land_area": "📏", "total_area_conv": "📐", "price_per_unit": "💲", "bhk": "🛏️",

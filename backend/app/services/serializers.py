@@ -17,8 +17,7 @@ def property_brief(p: dict | None) -> dict | None:
         "total_price": _money(p.get("total_price_paise")), "negotiable": p.get("negotiable"), "status": p.get("status"),
         "is_draft": bool(p.get("is_draft")), "area_basis": p.get("area_basis"), "seller_id": sid(p.get("seller_id")),
         "details": p.get("details") or {}, "price_per_unit": _money(p.get("price_per_unit_paise")), "price_unit": p.get("price_unit"),
-        "price_mode": p.get("price_mode"), "road_distance": p.get("road_distance"), "road_distance_unit": p.get("road_distance_unit"),
-        "road_distance_m": p.get("road_distance_m"), "main_road_name": p.get("main_road_name"), "road_access": p.get("road_access"),
+        "price_mode": p.get("price_mode"),
         "primary_media_id": sid(p.get("primary_file_id")), "deal_id": sid(p.get("deal_id")), "deal_status": p.get("deal_status"),
         "primary_image_url": f"/api/v1/files/{p['primary_file_id']}" if p.get("primary_file_id") else None,
         "created_at": iso(p.get("created_at")), "updated_at": iso(p.get("updated_at")),
@@ -59,7 +58,6 @@ def requirement_out(r: dict) -> dict:
         "min_area": r.get("min_area"), "max_area": r.get("max_area"), "area_unit": r.get("area_unit"), "facing": r.get("facing"),
         "facings": r.get("facings") or ([r["facing"]] if r.get("facing") else []),
         "expected_price_per_unit": _money(r.get("expected_ppu_paise")), "price_unit": r.get("price_unit"),
-        "max_road_distance": r.get("max_road_distance"), "road_distance_unit": r.get("road_distance_unit"),
         "details": r.get("details") or {}, "requirements": r.get("requirements"), "created_at": iso(r.get("created_at")),
     }
 

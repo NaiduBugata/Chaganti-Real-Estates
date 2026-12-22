@@ -75,7 +75,6 @@ function RequirementCard({ r, label, onEdit, onDelete, onShare }) {
         <div><dt>{t('fields.budget')}</dt><dd>{budgetText(r)}{r.budget_flexible ? ` (${t('share.flexible')})` : ''}</dd></div>
         <div><dt>{t('fields.area')}</dt><dd>{r.min_area || r.max_area ? `${r.min_area ? area(r.min_area, r.area_unit) : t('common.any')} – ${r.max_area ? area(r.max_area, r.area_unit) : t('common.any')}` : t('common.any')}</dd></div>
         <div><dt>{t('fields.preferred_facing')}</dt><dd>{directionsText(r.facings, t) || t('enums.facings.any')}</dd></div>
-        {r.max_road_distance && <div><dt>{t('fields.max_road_distance')}</dt><dd>{num2(r.max_road_distance)} {t(`distance.short.${r.road_distance_unit || 'km'}`)}</dd></div>}
         {r.expected_price_per_unit && <div><dt>{t('fields.expected_price_per_unit')}</dt><dd>{inr(r.expected_price_per_unit)} / {unitShort(r.price_unit || r.area_unit)}</dd></div>}
         {(() => {
           const c = buyerCalc({ ...r, max_budget: r.max_budget?.rupees, expected_price_per_unit: r.expected_price_per_unit?.rupees })
@@ -119,7 +118,6 @@ function Matches({ buyerId, label }) {
               {m.comparison.property_area != null && <><dt>{t('calc.property_area')}</dt><dd>{num2(m.comparison.property_area)} {unitShort(m.comparison.area_unit)}</dd></>}
               {(m.comparison.required_min != null || m.comparison.required_max != null) && <><dt>{t('calc.buyer_required_area')}</dt><dd>{m.comparison.required_min != null ? num2(m.comparison.required_min) : t('common.any')} – {m.comparison.required_max != null ? num2(m.comparison.required_max) : t('common.any')} {unitShort(m.comparison.area_unit)}</dd></>}
               {m.comparison.area_difference != null && <><dt>{t('calc.area_difference')}</dt><dd>{num2(m.comparison.area_difference)} {unitShort(m.comparison.area_unit)}</dd></>}
-              {m.comparison.property_road_distance_m != null && <><dt>{t('fields.road_distance')}</dt><dd>{num2(m.comparison.property_road_distance_m)} {t('distance.short.m')}</dd></>}
               {m.comparison.facing_matched?.length > 0 && <><dt>{t('calc.facing_matched')}</dt><dd>{directionsText(m.comparison.facing_matched, t)}</dd></>}
               {m.comparison.facing_unmatched?.length > 0 && <><dt>{t('calc.facing_unmatched')}</dt><dd>{directionsText(m.comparison.facing_unmatched, t)}{m.comparison.property_facings?.length ? ` (${t('calc.property_has', { dirs: directionsText(m.comparison.property_facings, t) })})` : ''}</dd></>}
             </dl>}

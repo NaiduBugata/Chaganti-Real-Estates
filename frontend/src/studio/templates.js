@@ -19,7 +19,7 @@ const PAPER_LAYOUTS = new Set(['framed', 'collage', 'windowed'])
 const T = (id, name, category, layout, s, variants) => ({
   id, name, category, version: '1.0', layout, variants,
   sections: s, // heading, price, specs, footer treatments
-  placeholders: ['company_logo', 'company_name', 'quotation', 'property_type', 'property_title', 'project_name', 'property_images', 'location', 'price', 'area', 'facing', 'road_distance', 'floors', 'agent_name', 'agency_name', 'phone', 'whatsapp', 'cta', 'property_id'],
+  placeholders: ['company_logo', 'company_name', 'quotation', 'property_type', 'property_title', 'project_name', 'property_images', 'location', 'price', 'area', 'facing', 'floors', 'agent_name', 'agency_name', 'phone', 'whatsapp', 'cta', 'property_id'],
   image: layout === 'collage' ? { main: 1, secondary: 2 } : { main: 1, secondary: 0 },
   typography: { heading: 'Playfair Display', body: 'Montserrat', telugu: 'Noto Sans Telugu' },
   sizes: Object.keys(SIZES),

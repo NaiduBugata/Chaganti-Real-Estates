@@ -39,7 +39,6 @@ async def list_sellers(
     min_price: float | None = Query(None, ge=0), max_price: float | None = Query(None, ge=0),
     min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0),
     area_unit: str | None = Query(None, max_length=10), facing: str | None = Query(None, max_length=200),
-    max_road_distance: float | None = Query(None, ge=0), road_distance_unit: str | None = Query(None, max_length=4), road_access: str | None = Query(None, max_length=10),
     negotiable: bool | None = None, property_status: str | None = Query(None, max_length=30),
     seller_status: str | None = Query(None, max_length=30),
     created_from: date | None = None, created_to: date | None = None,
@@ -66,9 +65,7 @@ async def list_sellers(
         match["created_at"] = created
     pf = property_filters({"category": category, "state": state, "district": district, "mandal": mandal, "village": village,
                            "min_price": min_price, "max_price": max_price, "min_area": min_area, "max_area": max_area,
-                           "area_unit": area_unit, "facing": parse_facings(facing), "max_road_distance": max_road_distance,
-                           "road_distance_unit": road_distance_unit if road_distance_unit in C.DISTANCE_UNITS else None,
-                           "road_access": road_access if road_access in C.ROAD_ACCESS else None, "negotiable": negotiable,
+                           "area_unit": area_unit, "facing": parse_facings(facing), "negotiable": negotiable,
                            "property_status": property_status if property_status in C.PROPERTY_STATUSES else None})
     pipeline = [
         {"$match": match},

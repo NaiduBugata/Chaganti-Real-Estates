@@ -39,8 +39,6 @@ def comparison(p: dict, r: dict) -> dict:
         out["facing_matched"] = [x for x in wanted if x in have]
         out["facing_unmatched"] = [x for x in wanted if x not in have]
     out["property_facings"] = have
-    out["property_road_distance_m"] = p.get("road_distance_m")
-    out["buyer_max_road_distance_m"] = r.get("max_road_distance_m")
     return out
 
 
@@ -91,11 +89,6 @@ def _score(p: dict, r: dict) -> tuple[int, int, list, list]:
     wanted = req_facings(r)
     if wanted and "any" not in wanted:
         (matched if set(wanted) & set(property_facings(p)) else missed).append("facing")
-
-    mx = r.get("max_road_distance_m")
-    if mx is not None:
-        dist = p.get("road_distance_m")
-        (matched if dist is not None and dist <= mx else missed).append("road distance")
 
     bhk = (r.get("details") or {}).get("bhk")
     if bhk and p.get("category") == "apartment":

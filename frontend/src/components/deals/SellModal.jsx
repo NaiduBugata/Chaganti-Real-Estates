@@ -22,7 +22,7 @@ function requirementFrom(p) {
   return {
     category: p.category || '', state: p.state || '', district: p.district || '', mandal: p.mandal || '', village: p.village || '',
     max_budget: p.total_price?.rupees ?? '', max_area: p.total_area ?? '', area_unit: p.area_unit || '',
-    facings: p.road_facings?.length ? p.road_facings : (p.facing ? [p.facing] : []), details: {}, budget_flexible: false, road_distance_unit: 'km',
+    facings: p.road_facings?.length ? p.road_facings : (p.facing ? [p.facing] : []), details: {}, budget_flexible: false,
   }
 }
 

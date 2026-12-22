@@ -23,7 +23,7 @@ import { displayPhone } from '../../utils/phone'
 import { stateOptions } from '../../constants/locations'
 import { useTranslation } from 'react-i18next'
 
-const EMPTY = { category: '', state: '', district: '', mandal: '', village: '', min_price: '', max_price: '', min_area: '', max_area: '', area_unit: '', facing: '', max_road_distance: '', road_distance_unit: '', road_access: '', negotiable: '', property_status: '', seller_status: '', created_from: '', created_to: '' }
+const EMPTY = { category: '', state: '', district: '', mandal: '', village: '', min_price: '', max_price: '', min_area: '', max_area: '', area_unit: '', facing: '', negotiable: '', property_status: '', seller_status: '', created_from: '', created_to: '' }
 const SORTS = ['newest', 'oldest', 'price_asc', 'price_desc', 'name_asc', 'updated']
 
 export function useShareProperty() {
@@ -82,9 +82,6 @@ export default function SellerList() {
     { name: 'seller_status', label: t('fields.seller_status'), type: 'select', options: options('seller_statuses') },
     { name: 'state', label: t('fields.state'), type: 'select', options: stateOptions() },
     { name: 'district', label: t('fields.district') }, { name: 'mandal', label: t('fields.mandal') }, { name: 'village', label: t('fields.village_city') },
-    { name: 'max_road_distance', label: t('fields.max_road_distance'), type: 'number' },
-    { name: 'road_distance_unit', label: t('fields.distance_unit'), type: 'select', options: options('distance_units') },
-    { name: 'road_access', label: t('fields.road_access'), type: 'select', options: options('road_access') },
     { name: 'facing', label: t('fields.facing'), type: 'directions' },
     { name: 'min_price', label: t('filters.min_price'), type: 'number' }, { name: 'max_price', label: t('filters.max_price'), type: 'number' },
     { name: 'min_area', label: t('filters.min_area'), type: 'number' }, { name: 'max_area', label: t('filters.max_area'), type: 'number' },

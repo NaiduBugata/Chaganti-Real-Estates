@@ -9,7 +9,7 @@ from app.repositories.owned import AgentRepo
 from app.schemas.records import BuyerIn, RequirementIn
 from app.services.agent_events import log_activity
 from app.services.matching import match_properties
-from app.services.property_service import clean_details, distance_m, normalize_facings, parse_facings
+from app.services.property_service import clean_details, normalize_facings, parse_facings
 from app.services.serializers import buyer_brief, buyer_out, followup_out, requirement_out
 from app.utils.common import contains_regex, paginate_meta, parse_decimal, rupees_to_paise, to_sqft, utcnow
 
@@ -49,16 +49,13 @@ def requirement_doc(r: RequirementIn) -> dict:
     if min_a is not None and max_a is not None and min_a > max_a:
         raise bad_request("Minimum area cannot exceed maximum area", "AREA_RANGE")
     facings = normalize_facings(r.facings or ([r.facing] if r.facing else []), set(C.DIRECTIONS) | {"any"})
-    doc = r.model_dump(exclude={"min_budget", "max_budget", "min_area", "max_area", "details", "facings", "facing", "expected_price_per_unit",
-                                "road_distance_unit"})
+    doc = r.model_dump(exclude={"min_budget", "max_budget", "min_area", "max_area", "details", "facings", "facing", "expected_price_per_unit"})
     doc.update(min_budget_paise=min_b, max_budget_paise=max_b,
                min_area=str(min_a) if min_a is not None else None, max_area=str(max_a) if max_a is not None else None,
                min_sqft=to_sqft(min_a, r.area_unit), max_sqft=to_sqft(max_a, r.area_unit),
                details=clean_details(r.category, r.details), locations=[x for x in r.locations if x][:15],
                facings=facings, facing=facings[0] if len(facings) == 1 else None,
-               expected_ppu_paise=rupees_to_paise(r.expected_price_per_unit), price_unit=r.price_unit or r.area_unit,
-               road_distance_unit=r.road_distance_unit if r.max_road_distance is not None else None,
-               max_road_distance_m=distance_m(r.max_road_distance, r.road_distance_unit))
+               expected_ppu_paise=rupees_to_paise(r.expected_price_per_unit), price_unit=r.price_unit or r.area_unit)
     return doc
 
 

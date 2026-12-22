@@ -3,7 +3,7 @@ import { dimsText } from '../constants/propertyTypes'
 import { stateKey } from '../constants/locations'
 import { directionsText } from '../components/forms/DirectionPicker'
 import { savedCalc } from '../utils/calc'
-import { inr, num, num2, roadDistanceText } from '../utils/format'
+import { inr, num, num2 } from '../utils/format'
 import { displayPhone } from '../utils/phone'
 
 /**
@@ -12,7 +12,7 @@ import { displayPhone } from '../utils/phone'
  * Empty values are dropped, so templates never print undefined, null or invented specifications.
  */
 export const PLACEHOLDERS = ['company_logo', 'company_name', 'quotation', 'property_title', 'project_name', 'property_type', 'property_id',
-  'property_images', 'location', 'price', 'area', 'facing', 'road_width', 'road_distance', 'bedrooms', 'bathrooms', 'floors',
+  'property_images', 'location', 'price', 'area', 'facing', 'road_width', 'bedrooms', 'bathrooms', 'floors',
   'approval_status', 'amenities', 'agent_name', 'agency_name', 'phone', 'whatsapp', 'cta']
 
 const present = (v) => v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '—'
@@ -27,7 +27,6 @@ const SPEC_REGISTRY = {
     { key: 'area', icon: 'ruler', get: (x) => x.area },
     { key: 'facing', icon: 'compass', get: (x) => x.road },
     { key: 'dimensions', icon: 'frame', get: (x) => x.dims },
-    { key: 'road_distance', icon: 'road', get: (x) => x.roadDist },
     { key: 'plot_no', icon: 'hash', get: (x) => x.d.plot_number },
     { key: 'rate', icon: 'tag', get: (x) => (x.p.price_per_unit ? `${inr(x.p.price_per_unit)} / ${x.u(x.p.price_unit || 'sq_yard')}` : null) },
     { key: 'negotiable', icon: 'handshake', get: (x) => x.nego },
@@ -35,8 +34,6 @@ const SPEC_REGISTRY = {
   agricultural_land: [
     { key: 'land_area', icon: 'plant', get: (x) => x.landArea },
     { key: 'area_conv', icon: 'ruler', get: (x) => (x.c.total_cents ? `${num2(x.c.total_cents)} ${x.u('cent')}` : null) },
-    { key: 'road_access', icon: 'road', get: (x) => (x.p.road_access ? x.tt(`enums.road_access.${x.p.road_access}`) : null) },
-    { key: 'road_distance', icon: 'road', get: (x) => x.roadDist },
     { key: 'facing', icon: 'compass', get: (x) => x.road },
     { key: 'rate', icon: 'tag', get: (x) => (x.p.price_mode === 'per_unit' && x.p.price_per_unit ? `${inr(x.p.price_per_unit)} / ${x.u(x.p.price_unit || x.p.area_unit)}` : null) },
     { key: 'negotiable', icon: 'handshake', get: (x) => x.nego },
@@ -55,7 +52,6 @@ const SPEC_REGISTRY = {
     { key: 'built_up', icon: 'ruler', get: (x) => ((x.c.built_up_sqft || x.p.total_area) ? `${num2(x.c.built_up_sqft || x.p.total_area)} ${x.u('sq_ft')}` : null) },
     { key: 'floors', icon: 'stack', get: (x) => (present(x.d.floors) ? x.tt('studio.floors_value', { count: Number(x.d.floors) }) : null) },
     { key: 'facing', icon: 'compass', get: (x) => x.facing(x.d.building_facing) || x.road },
-    { key: 'road_access', icon: 'road', get: (x) => (x.p.road_access ? x.tt(`enums.road_access.${x.p.road_access}`) : null) },
     { key: 'rent', icon: 'coins', get: (x) => (x.d.rental_amount ? `${inr(Number(x.d.rental_amount))}${x.d.rental_period ? ` / ${x.opt(x.d.rental_period)}` : ''}` : null) },
     { key: 'land_area', icon: 'frame', get: (x) => (x.c.est_area_sq_yards ? `${num2(x.c.est_area_sq_yards)} ${x.u('sq_yard')}` : null) },
     { key: 'building_age', icon: 'clock', get: (x) => (present(x.d.building_age) ? x.tt('ads.years', { count: Number(x.d.building_age) }) : null) },
@@ -66,7 +62,6 @@ const SPEC_REGISTRY = {
     { key: 'built_up', icon: 'ruler', get: (x) => (x.c.built_up_sqft || x.d.built_up_sft ? `${num2(x.c.built_up_sqft || x.d.built_up_sft)} ${x.u('sq_ft')}` : null) },
     { key: 'facing', icon: 'compass', get: (x) => x.facing(x.d.entrance_facing) || x.road },
     { key: 'dimensions', icon: 'frame', get: (x) => x.dims },
-    { key: 'road_distance', icon: 'road', get: (x) => x.roadDist },
     { key: 'negotiable', icon: 'handshake', get: (x) => x.nego },
   ],
 }
@@ -99,7 +94,6 @@ export function buildPosterData(property, agent, lang, edits = {}) {
     p, d, c, tt, u, opt, facing,
     road: directionsText(p.road_facings || (p.facing ? [p.facing] : []), tt) || null,
     dims: dimsText(d, tt) || null,
-    roadDist: roadDistanceText(p, tt) || null,
     nego: p.negotiable ? tt('ads.negotiable') : null,
     area: p.total_area ? `${num2(p.total_area)} ${u(p.area_unit || 'sq_yard')}` : null,
     landArea: (d.acres || d.cents) ? [d.acres && `${num2(d.acres)} ${u('acre')}`, d.cents && `${num2(d.cents)} ${u('cent')}`].filter(Boolean).join(' ')
@@ -126,7 +120,6 @@ export function buildPosterData(property, agent, lang, edits = {}) {
     price_note: p.negotiable && edits.showPrice !== false && p.total_price ? tt('ads.negotiable') : '',
     area: headlineArea(x) || '',
     facing: allSpecs.find((s) => s.key === 'facing')?.value || '',
-    road_distance: x.roadDist || '',
     floors: present(d.floors) ? String(d.floors) : '',
     bedrooms: '', bathrooms: '', road_width: '', approval_status: '', amenities: '', // not stored by the app
     specs: allSpecs.filter((s) => specOn[s.key] !== false),

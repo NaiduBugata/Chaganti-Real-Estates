@@ -21,7 +21,7 @@ import { useMeta } from '../../context/MetaContext'
 import { useToast } from '../../context/ToastContext'
 import useFetch from '../../hooks/useFetch'
 import { api, downloadFile, upload } from '../../services/api'
-import { area, bytes, date, inr, istDateTime, location, roadDistanceText, unitShort } from '../../utils/format'
+import { area, bytes, date, inr, istDateTime, location, unitShort } from '../../utils/format'
 import { displayPhone } from '../../utils/phone'
 import { useTranslation } from 'react-i18next'
 import SellAction from '../../components/deals/SellAction'
@@ -112,7 +112,6 @@ export default function PropertyDetail() {
           {p.total_area && <div><dt>{t(`properties.area_label.${p.category}`)}</dt><dd>{area(p.total_area, p.area_unit)}{p.category === 'open_plot' && <span className={`badge plain ${p.area_basis === 'verified' ? 'badge-success' : 'badge-muted'}`} style={{ marginLeft: 6 }}>{t(p.area_basis === 'verified' ? 'properties.verified' : 'ads.estimated')}</span>}</dd></div>}
           {p.category !== 'apartment' && <div><dt>{t('fields.road_facing')}</dt><dd>{directionsText(p.road_facings, t) || (p.road_facings?.[0] ? label('facings', p.road_facings[0]) : '—')}</dd></div>}
           {Object.entries(p.details).filter(([k]) => k !== 'negotiation_notes').map(([k, v]) => <div key={k}><dt>{field(k)}</dt><dd>{detailValue(k, v)}</dd></div>)}
-          {roadDistanceText(p, t) && <div><dt>{t('fields.road_distance')}</dt><dd>{roadDistanceText(p, t)}</dd></div>}
           <div><dt>{t('fields.listed_on')}</dt><dd>{date(p.created_at)}</dd></div>
           {p.address && <div style={{ gridColumn: '1 / -1' }}><dt>{t('fields.address')}</dt><dd>{p.address}</dd></div>}
           {p.details.negotiation_notes && <div style={{ gridColumn: '1 / -1' }}><dt>{field('negotiation_notes')}</dt><dd className="pre-wrap">{p.details.negotiation_notes}</dd></div>}

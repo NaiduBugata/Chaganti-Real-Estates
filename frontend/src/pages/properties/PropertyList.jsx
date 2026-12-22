@@ -22,7 +22,7 @@ import useFetch from '../../hooks/useFetch'
 import { api } from '../../services/api'
 import { area, inr, location } from '../../utils/format'
 
-const EMPTY = { facing: '', district: '', max_road_distance: '', road_distance_unit: '', road_access: '' }
+const EMPTY = { facing: '', district: '' }
 const SORTS = [['newest', 'newest'], ['oldest', 'oldest'], ['price_high', 'price_desc'], ['price_low', 'price_asc']]
 const VIEW_KEY = 'cre.properties.view'
 const STATUS_TABS = ['all', 'available', 'scheduled', 'pending_sale', 'under_negotiation', 'sold', 'on_hold', 'withdrawn', 'draft']
@@ -45,11 +45,9 @@ export default function PropertyList() {
   const [sell, setSell] = useState(null)
   const dq = useDebounce(q)
   const df = useDebounce(filters, 400)
-  const dist = df.max_road_distance !== '' && Number(df.max_road_distance) >= 0 ? df.max_road_distance : undefined
   const query = {
     q: dq || undefined, category: category || undefined, property_status: status || undefined, draft: draft === '' ? undefined : draft, sort,
-    facing: df.facing || undefined, district: df.district || undefined, road_access: df.road_access || undefined,
-    max_road_distance: dist, road_distance_unit: dist !== undefined ? (df.road_distance_unit || 'm') : undefined, page,
+    facing: df.facing || undefined, district: df.district || undefined, page,
   }
   const { data, error, loading, reload } = useFetch(() => api.get('/properties', query), [JSON.stringify(query)])
   const counts = useFetch(() => api.get('/properties/status-counts', { category: category || undefined }), [category])
@@ -65,9 +63,6 @@ export default function PropertyList() {
   const filterFields = [
     { name: 'facing', label: t('fields.facing'), type: 'directions' },
     { name: 'district', label: t('fields.district') },
-    { name: 'road_access', label: t('fields.road_access'), type: 'select', options: options('road_access') },
-    { name: 'max_road_distance', label: t('fields.max_road_distance'), type: 'number' },
-    { name: 'road_distance_unit', label: t('fields.distance_unit'), type: 'select', options: options('distance_units'), placeholder: label('distance_units', 'm') },
   ]
   const menu = (p) => <RowMenu items={[
     { label: t('actions.view'), icon: Eye, onClick: () => navigate(`/properties/${p.id}`) },

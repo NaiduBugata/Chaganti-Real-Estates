@@ -183,15 +183,12 @@ async def build_property_doc(repo: AgentRepo, data, seller_id=None) -> dict:
     if cat == "apartment":
         road = []
     doc = data.model_dump(exclude={"seller_id", "new_seller", "total_price", "price_per_unit", "details", "price_unit", "area_basis",
-                                   "total_area", "area_unit", "price_mode", "title", "road_facings", "facing",
-                                   "road_distance", "road_distance_unit"})
+                                   "total_area", "area_unit", "price_mode", "title", "road_facings", "facing"})
     doc.update({
         "seller_id": seller_id, "title": (data.title or "").strip() or None, "price_mode": price_mode,
         "total_area": str(area) if area is not None else None, "area_unit": unit if area is not None else None, "area_basis": area_basis,
         "area_sqft": to_sqft(area, unit), "total_price_paise": total, "price_per_unit_paise": ppu, "price_unit": price_unit,
         "details": details, "road_facings": road, "facing": road[0] if road else None,
-        "road_distance": data.road_distance, "road_distance_unit": data.road_distance_unit if data.road_distance is not None else None,
-        "road_distance_m": distance_m(data.road_distance, data.road_distance_unit),
     })
     doc["calc"] = calc.compute(cat, doc)
     if not data.is_draft:
@@ -251,10 +248,6 @@ def property_filters(q) -> dict:
     if dirs:  # any of the chosen directions: road, entrance or building facing
         f["$or"] = [{"facing": {"$in": dirs}}, {"road_facings": {"$in": dirs}}, {"details.entrance_facing": {"$in": dirs}},
                     {"details.building_facing": {"$in": dirs}}]
-    if q.get("max_road_distance") is not None:
-        f["road_distance_m"] = {"$lte": float(q["max_road_distance"]) * METRES_PER.get(q.get("road_distance_unit") or "m", 1)}
-    if q.get("road_access"):
-        f["road_access"] = q["road_access"]
     if q.get("negotiable") is not None:
         f["negotiable"] = q["negotiable"]
     if q.get("property_status"):

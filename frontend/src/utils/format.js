@@ -62,17 +62,6 @@ export function toLocalInput(iso) {
 }
 
 
-/** Distance from the main road, e.g. "200 m · NH-16 · Direct road access". tt: a (fixed-language) t function. */
-export function roadDistanceText(p, tt = i18n.t.bind(i18n)) {
-  if (!p) return ''
-  const has = p.road_distance !== null && p.road_distance !== undefined && p.road_distance !== ''
-  const parts = [
-    has ? `${num2(p.road_distance)} ${tt(`distance.short.${p.road_distance_unit || 'm'}`)}` : null,
-    p.main_road_name || null,
-    p.road_access ? tt(`enums.road_access.${p.road_access}`) : null,
-  ].filter(Boolean)
-  return parts.join(' · ')
-}
 
 /* ---- Follow-ups: times are stored in UTC and always shown in India Standard Time (Asia/Kolkata) ---- */
 const IST = 'Asia/Kolkata'

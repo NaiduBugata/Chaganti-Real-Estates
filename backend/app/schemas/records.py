@@ -48,10 +48,6 @@ class PropertyIn(Strict):
     area_unit: AreaUnit = None
     facing: Facing = None
     road_facings: list[Facing] = Field(default_factory=list, max_length=9)
-    road_distance: Dec = None  # 0 allowed: directly on the main road
-    road_distance_unit: choice(C.DISTANCE_UNITS) = None
-    main_road_name: Short | None = None
-    road_access: choice(C.ROAD_ACCESS) = None
     price_mode: Literal["total", "per_unit"] = "total"
     total_price: Money = None
     price_per_unit: Money = None
@@ -103,8 +99,6 @@ class RequirementIn(Strict):
     facings: list[Facing] = Field(default_factory=list, max_length=9)
     expected_price_per_unit: Money = None
     price_unit: AreaUnit = None
-    max_road_distance: Dec = None
-    road_distance_unit: choice(C.DISTANCE_UNITS) = None
     details: dict[str, Detail] = Field(default_factory=dict)
     requirements: Long | None = None
 

@@ -27,8 +27,7 @@ import { inr, num, num2, unitShort } from '../../utils/format'
 
 const DEAL_STATUSES = ['scheduled', 'pending_sale', 'sold']  // set by Sell / Deals & Reminders, not here
 const BASE = ['seller_id', 'title', 'category', 'state', 'district', 'mandal', 'village', 'landmark', 'address', 'map_url',
-  'total_area', 'area_unit', 'facing', 'price_mode', 'total_price', 'price_per_unit', 'price_unit', 'negotiable', 'description', 'status', 'notes', 'area_basis',
-  'road_distance', 'road_distance_unit', 'main_road_name', 'road_access']
+  'total_area', 'area_unit', 'facing', 'price_mode', 'total_price', 'price_per_unit', 'price_unit', 'negotiable', 'description', 'status', 'notes', 'area_basis']
 const f = (v) => { const x = parseFloat(v); return Number.isFinite(x) ? x : null }
 const SELLER_FIELDS = ['full_name', 'mobile', 'alt_mobile', 'address', 'preferred_contact_time', 'reference_source', 'notes', 'status']
 
@@ -101,7 +100,7 @@ export default function PropertyForm({ withSeller = false }) {
   const [ref, setRef] = useState(null)
   const { register, handleSubmit, reset, watch, setValue, setError: setFieldError, clearErrors, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { seller_id: fixedSeller || params.get('seller') || '', seller: { status: 'new' }, category: params.get('category') || '', price_mode: 'per_unit', status: 'available',
-      negotiable: true, state: 'Andhra Pradesh', area_basis: 'estimated', details: {}, road_facings: [], road_distance_unit: 'm', new_seller: { full_name: '', mobile: '' } },
+      negotiable: true, state: 'Andhra Pradesh', area_basis: 'estimated', details: {}, road_facings: [], new_seller: { full_name: '', mobile: '' } },
   })
   const v = watch()
   const cat = v.category
@@ -162,7 +161,6 @@ export default function PropertyForm({ withSeller = false }) {
     setError('')
     clearErrors()
     const missing = validate(draft)
-    if (v.road_distance !== '' && v.road_distance != null && !(parseFloat(v.road_distance) >= 0)) { setFieldError('road_distance', { message: t('validation.not_negative') }); setError(t('validation.not_negative')); return }
     const pct = d.common_area_percent !== '' && d.common_area_percent != null ? parseFloat(d.common_area_percent) : null
     if (pct != null && !(pct >= 0 && pct <= 100)) { setFieldError('details.common_area_percent', { message: t('validation.percent_range') }); setError(t('validation.percent_range')); return }
     if (withSeller) {
@@ -230,14 +228,6 @@ export default function PropertyForm({ withSeller = false }) {
   const numF = (k, extra = {}) => <FormInput key={k} label={t(`propertyFields.${k}`)} type="number" step="any" min="0" inputMode="decimal" error={err(`details.${k}`)} {...extra} {...register(`details.${k}`)} />
   const roadFacing = <DirectionPicker label={t('fields.road_facing')} required className="span-all" value={v.road_facings} error={err('road_facings')}
     onChange={(x) => { setValue('road_facings', x); clearErrors('road_facings') }} hint={t('properties.road_facing_hint')} />
-  const roadDistance = <>
-    <h4 className="sub-title span-all" style={{ margin: '6px 0 0' }}>{t('properties.road_distance_title')}</h4>
-    <FormInput label={t('fields.road_distance')} type="number" step="any" min="0" inputMode="decimal" hint={t('properties.road_distance_hint')} error={err('road_distance')}
-      {...register('road_distance', { validate: (x) => x === '' || x == null || parseFloat(x) >= 0 || t('validation.not_negative') })} />
-    <SelectInput label={t('fields.distance_unit')} placeholder={null} options={options('distance_units')} {...register('road_distance_unit')} />
-    <FormInput label={t('fields.main_road_name')} maxLength={120} {...register('main_road_name')} />
-    <SelectInput label={t('fields.road_access')} options={options('road_access')} {...register('road_access')} />
-  </>
   const facingSelect = (k, req = false) => <SelectInput key={k} label={t(`propertyFields.${k}`)} required={req} error={err(`details.${k}`)} options={directionOptions(t)} {...register(`details.${k}`)} />
   const dimsNote = <p className="xs muted span-all" style={{ margin: 0 }}>{t('calc.dims_note')}</p>
   const money = (name, label, req) => <FormInput label={label} required={req} icon={IndianRupee} type="number" step="0.01" min="0" inputMode="decimal" error={err(name)} {...register(name)} />
@@ -414,7 +404,6 @@ export default function PropertyForm({ withSeller = false }) {
               {facingSelect('entrance_facing')}
               {roadFacing}
             </>}
-            {roadDistance}
             <div className="field" style={{ justifyContent: 'flex-end' }}><Checkbox label={t('properties.is_negotiable')} {...register('negotiable')} /></div>
           </div>
         </div>}

@@ -58,8 +58,6 @@ export default function RequirementFields({ register, watch, setValue, errors = 
             {bc.max_affordable_area != null && <div className="calc-item"><span className="k">{t('calc.max_affordable_area')}</span><span className="v">{num2(bc.max_affordable_area)} {unitShort(bc.max_affordable_unit)}</span></div>}
           </div>
         )}
-        <FormInput label={t('fields.max_road_distance')} type="number" min="0" step="any" {...register(`${p}max_road_distance`, { min: { value: 0, message: t('validation.not_negative') } })} error={e('max_road_distance')} />
-        <SelectInput label={t('fields.distance_unit')} placeholder={null} options={options('distance_units')} {...register(`${p}road_distance_unit`)} />
         <DirectionPicker label={t('fields.preferred_facing')} required extra="any" className="span-all" value={w('facings') || []} error={e('facings')}
           onChange={(x) => setValue && setValue(`${p}facings`, x, { shouldDirty: true, shouldValidate: true })} hint={t('buyers.facing_hint')} />
       </div>
@@ -74,14 +72,14 @@ export default function RequirementFields({ register, watch, setValue, errors = 
   )
 }
 
-const REQ_KEYS = ['category', 'state', 'district', 'mandal', 'village', 'min_area', 'max_area', 'area_unit', 'price_unit', 'max_road_distance', 'road_distance_unit', 'requirements']
+const REQ_KEYS = ['category', 'state', 'district', 'mandal', 'village', 'min_area', 'max_area', 'area_unit', 'price_unit', 'requirements']
 
 export function requirementToForm(r) {
-  if (!r) return { details: {}, budget_flexible: false, facings: [], road_distance_unit: 'km' }
+  if (!r) return { details: {}, budget_flexible: false, facings: [] }
   const out = Object.fromEntries(REQ_KEYS.map((k) => [k, r[k] ?? '']))
   return { ...out, min_budget: r.min_budget?.rupees ?? '', max_budget: r.max_budget?.rupees ?? '', budget_flexible: !!r.budget_flexible,
     locations_text: (r.locations || []).join(', '), details: r.details || {}, facings: r.facings || (r.facing ? [r.facing] : []),
-    expected_price_per_unit: r.expected_price_per_unit?.rupees ?? '', road_distance_unit: r.road_distance_unit || 'km' }
+    expected_price_per_unit: r.expected_price_per_unit?.rupees ?? '' }
 }
 
 export function formToRequirement(v = {}) {
@@ -92,7 +90,6 @@ export function formToRequirement(v = {}) {
   out.budget_flexible = !!v.budget_flexible
   out.facings = Array.isArray(v.facings) ? v.facings : []
   out.facing = null
-  if (!out.max_road_distance) out.road_distance_unit = null
   out.expected_price_per_unit = v.expected_price_per_unit || null
   out.locations = (v.locations_text || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 15)
   out.details = Object.fromEntries(Object.entries(v.details || {}).filter(([, x]) => x !== '' && x != null))

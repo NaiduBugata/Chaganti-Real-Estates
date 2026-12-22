@@ -17,7 +17,7 @@ export async function teluguTexts(texts) {
   return Object.fromEntries(want.map((x) => [x, cache.get(x)]))
 }
 
-const LOCATION_KEYS = ['village', 'mandal', 'district', 'landmark', 'main_road_name', 'address']
+const LOCATION_KEYS = ['village', 'mandal', 'district', 'landmark', 'address']
 
 /** Copy of a property / requirement with its location fields in Telugu, plus the words that were spelled by rule. */
 export async function withTeluguLocation(obj, extraKeys = []) {

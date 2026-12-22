@@ -29,15 +29,12 @@ async def list_properties(
     q: str | None = Query(None, max_length=100), category: str | None = Query(None, max_length=40),
     district: str | None = Query(None, max_length=80), property_status: str | None = Query(None, max_length=30),
     draft: bool | None = None, seller_id: str | None = Query(None, max_length=24), facing: str | None = Query(None, max_length=200),
-    max_road_distance: float | None = Query(None, ge=0), road_distance_unit: str | None = Query(None, max_length=4), road_access: str | None = Query(None, max_length=10),
     page: int = Query(1, ge=1, le=10000), page_size: int = Query(20, ge=1, le=100), sort: str = Query("newest", max_length=12),
 ):
     repo = AgentRepo(ctx.agent_id)
     f = property_filters({"category": category if category in C.PROPERTY_CATEGORIES else None, "district": district,
                           "property_status": property_status if property_status in C.PROPERTY_STATUSES else None, "draft": draft,
-                          "facing": parse_facings(facing), "max_road_distance": max_road_distance,
-                          "road_distance_unit": road_distance_unit if road_distance_unit in C.DISTANCE_UNITS else None,
-                          "road_access": road_access if road_access in C.ROAD_ACCESS else None})
+                          "facing": parse_facings(facing)})
     if seller_id:
         f["seller_id"] = oid(seller_id, "Seller")
     if f.get("status") and draft is None:  # a status filter lists completed properties; drafts have their own filter
