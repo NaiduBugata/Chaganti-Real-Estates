@@ -1,0 +1,76 @@
+import { PALETTE, SIZES } from './engine'
+import { LAYOUTS } from './layouts'
+
+/**
+ * Versioned template registry. Each entry names its archetype (composition) and the treatment of every section,
+ * so the five templates of a category always differ in geometry, image framing, information arrangement and
+ * decoration, not only in colour. Colour variations are listed per template.
+ */
+export const REGISTRY_VERSION = '1.0.0'
+
+export const THEMES = {
+  emerald: { bg: '#0D4A3E', dark: PALETTE.emerald, panel: PALETTE.forest, accent: PALETTE.gold, ink: PALETTE.emerald, inkSoft: '#46564F', paper: PALETTE.ivory },
+  navy: { bg: '#123559', dark: PALETTE.navy, panel: '#173E66', accent: PALETTE.gold, ink: PALETTE.navy, inkSoft: '#4A5566', paper: '#F6F3EA' },
+  charcoal: { bg: '#25303B', dark: PALETTE.charcoal, panel: '#2C3946', accent: PALETTE.champagne, ink: PALETTE.charcoal, inkSoft: '#4D5661', paper: '#F7F4EC' },
+  forest: { bg: '#24624E', dark: '#0B3529', panel: PALETTE.forest, accent: PALETTE.champagne, ink: '#0B3529', inkSoft: '#46564F', paper: '#F5F2E6' },
+}
+const PAPER_LAYOUTS = new Set(['framed', 'collage', 'windowed'])
+
+const T = (id, name, category, layout, s, variants) => ({
+  id, name, category, version: '1.0', layout, variants,
+  sections: s, // heading, price, specs, footer treatments
+  placeholders: ['company_logo', 'company_name', 'quotation', 'property_type', 'property_title', 'project_name', 'property_images', 'location', 'price', 'area', 'facing', 'road_distance', 'floors', 'agent_name', 'agency_name', 'phone', 'whatsapp', 'cta', 'property_id'],
+  image: layout === 'collage' ? { main: 1, secondary: 2 } : { main: 1, secondary: 0 },
+  typography: { heading: 'Playfair Display', body: 'Montserrat', telugu: 'Noto Sans Telugu' },
+  sizes: Object.keys(SIZES),
+})
+
+export const TEMPLATES = [
+  T('OP01', 'Emerald Luxury', 'open_plot', 'arch', { heading: 'rule', price: 'serif-center', specs: 'columns', footer: 'centered' }, ['emerald', 'navy']),
+  T('OP02', 'Premium Residential', 'open_plot', 'framed', { heading: 'caps', price: 'box', specs: 'list', footer: 'line' }, ['emerald', 'navy']),
+  T('OP03', 'Modern Urban Plot', 'open_plot', 'diagonal', { heading: 'bar', price: 'tag', specs: 'tiles', footer: 'split' }, ['charcoal', 'navy']),
+  T('OP04', 'Corporate Investment', 'open_plot', 'split', { heading: 'bar', price: 'seal', specs: 'list', footer: 'band' }, ['navy', 'charcoal']),
+  T('OP05', 'Royal Golden Estate', 'open_plot', 'polaroid', { heading: 'ribbon', price: 'seal', specs: 'columns', footer: 'centered' }, ['emerald', 'forest']),
+
+  T('AL01', 'Green Acres', 'agricultural_land', 'fullbleed', { heading: 'rule', price: 'pill', specs: 'tiles', footer: 'band' }, ['forest', 'emerald']),
+  T('AL02', 'Premium Farmland', 'agricultural_land', 'windowed', { heading: 'caps', price: 'seal', specs: 'columns', footer: 'split' }, ['forest', 'emerald']),
+  T('AL03', 'Nature Estate', 'agricultural_land', 'panorama', { heading: 'rule', price: 'serif-center', specs: 'tiles', footer: 'glass' }, ['forest', 'emerald']),
+  T('AL04', 'Agricultural Investment', 'agricultural_land', 'stripe', { heading: 'none', price: 'bar', specs: 'list', footer: 'band' }, ['navy', 'emerald']),
+  T('AL05', 'Heritage Land', 'agricultural_land', 'framed', { heading: 'ribbon', price: 'serif', specs: 'chips', footer: 'line' }, ['forest', 'charcoal']),
+
+  T('AS01', 'Premium Residences', 'apartment', 'magazine', { heading: 'bar', price: 'serif', specs: 'list', footer: 'band' }, ['charcoal', 'navy']),
+  T('AS02', 'Urban Lifestyle', 'apartment', 'collage', { heading: 'caps', price: 'bar', specs: 'chips', footer: 'band' }, ['navy', 'charcoal']),
+  T('AS03', 'Luxury Living', 'apartment', 'backdrop', { heading: 'rule', price: 'pill', specs: 'chips', footer: 'glass' }, ['navy', 'emerald']),
+  T('AS04', 'Modern Apartments', 'apartment', 'circle', { heading: 'bar', price: 'pill', specs: 'tiles', footer: 'glass' }, ['charcoal', 'navy']),
+  T('AS05', 'Signature Homes', 'apartment', 'arch', { heading: 'ribbon', price: 'box', specs: 'columns', footer: 'centered' }, ['emerald', 'navy']),
+
+  T('CB01', 'Corporate Excellence', 'commercial_building', 'split', { heading: 'caps', price: 'seal', specs: 'list', footer: 'split' }, ['navy', 'charcoal']),
+  T('CB02', 'Business Landmark', 'commercial_building', 'backdrop', { heading: 'bar', price: 'bar', specs: 'tiles', footer: 'band' }, ['charcoal', 'navy']),
+  T('CB03', 'Executive Spaces', 'commercial_building', 'stripe', { heading: 'none', price: 'tag', specs: 'chips', footer: 'split' }, ['charcoal', 'navy']),
+  T('CB04', 'Commercial Investment', 'commercial_building', 'fullbleed', { heading: 'bar', price: 'bar', specs: 'columns', footer: 'centered' }, ['navy', 'emerald']),
+  T('CB05', 'Premium Business Centre', 'commercial_building', 'windowed', { heading: 'rule', price: 'seal', specs: 'tiles', footer: 'line' }, ['navy', 'charcoal']),
+
+  T('HV01', 'Royal Villa', 'house_villa', 'backdrop', { heading: 'ribbon', price: 'serif-center', specs: 'columns', footer: 'centered' }, ['emerald', 'navy']),
+  T('HV02', 'Dream Residence', 'house_villa', 'collage', { heading: 'rule', price: 'bar', specs: 'tiles', footer: 'line' }, ['emerald', 'forest']),
+  T('HV03', 'Contemporary Living', 'house_villa', 'diagonal', { heading: 'caps', price: 'tag', specs: 'chips', footer: 'glass' }, ['charcoal', 'navy']),
+  T('HV04', 'Elegant Family Home', 'house_villa', 'circle', { heading: 'rule', price: 'serif', specs: 'list', footer: 'split' }, ['forest', 'emerald']),
+  T('HV05', 'Signature Luxury', 'house_villa', 'magazine', { heading: 'ribbon', price: 'box', specs: 'chips', footer: 'band' }, ['navy', 'charcoal']),
+]
+
+export const templatesFor = (category) => TEMPLATES.filter((t) => t.category === category)
+
+/**
+ * Render a template onto a canvas at full resolution. imgs: decoded photographs (first = main), or [] when the
+ * property has none. opts: { size, variant, crop }.
+ */
+export function renderPoster(canvas, tpl, data, imgs, { size = 'portrait', variant, crop } = {}) {
+  const [W, H] = SIZES[size] || SIZES.portrait
+  canvas.width = W; canvas.height = H
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, W, H)
+  ctx.imageSmoothingQuality = 'high'
+  const base = THEMES[variant && tpl.variants.includes(variant) ? variant : tpl.variants[0]]
+  const t = { ...base, priceInk: PAPER_LAYOUTS.has(tpl.layout) ? base.ink : PALETTE.champagne, footerInk: PAPER_LAYOUTS.has(tpl.layout) ? base.ink : undefined }
+  LAYOUTS[tpl.layout](ctx, { ...data, quotation: data.quotation }, imgs, { W, H, t, s: { ...tpl.sections, crop } })
+  return canvas
+}

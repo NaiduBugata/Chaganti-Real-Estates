@@ -1,0 +1,14 @@
+fastapi==0.168.1
+starlette==1.10.0
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+pymongo==4.20.3
+argon2-cffi==25.1.0
+python-multipart==0.0.34
+fpdf2==2.9.0
+uharfbuzz==0.57.0
+fonttools==4.69.1
+pillow==13.0.0
+pywebpush==2.5.0

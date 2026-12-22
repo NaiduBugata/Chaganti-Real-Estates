@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2E8B57" />
+    <meta name="description" content="Chaganti Real Estate — private CRM for real estate agents" />
+    <title>Chaganti Real Estate</title>
+    <script>
+      try {
+        var t = localStorage.getItem('cre-theme') === 'dark' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); document.documentElement.style.colorScheme = t
+        var l = localStorage.getItem('cre-lang'); if (l === 'te' || l === 'en') { document.documentElement.lang = l; document.documentElement.dataset.lang = l }
+      } catch (e) {}
+    </script>
+    <style>html[data-theme="dark"], html[data-theme="dark"] body { background-color: #1C2523; }</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

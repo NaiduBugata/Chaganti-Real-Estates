@@ -1,0 +1,365 @@
+{
+ "property_categories": {
+  "open_plot": "Open Plot",
+  "agricultural_land": "Agricultural Land",
+  "apartment": "Apartment Sale",
+  "commercial_building": "Commercial Building",
+  "house_villa": "House / Villa"
+ },
+ "property_statuses": {
+  "available": "Available",
+  "under_negotiation": "Under Negotiation",
+  "on_hold": "On Hold",
+  "sold": "Sold",
+  "withdrawn": "Withdrawn"
+ },
+ "seller_statuses": {
+  "new": "New",
+  "active": "Active",
+  "negotiating": "Negotiating",
+  "deal_closed": "Deal Closed",
+  "inactive": "Inactive"
+ },
+ "buyer_statuses": {
+  "new": "New",
+  "active": "Active",
+  "contacted": "Contacted",
+  "property_suggested": "Property Suggested",
+  "site_visit_scheduled": "Site Visit Scheduled",
+  "under_negotiation": "Under Negotiation",
+  "purchased": "Purchased",
+  "inactive": "Inactive"
+ },
+ "area_units": {
+  "acre": "Acres",
+  "cent": "Cents",
+  "sq_yard": "Sq. Yards",
+  "sq_ft": "Sq. Feet",
+  "sq_m": "Sq. Metres"
+ },
+ "facings": {
+  "east": "East",
+  "west": "West",
+  "north": "North",
+  "south": "South",
+  "north_east": "North-East",
+  "north_west": "North-West",
+  "south_east": "South-East",
+  "south_west": "South-West",
+  "not_specified": "Not Specified",
+  "any": "Any Facing"
+ },
+ "directions": [
+  "east",
+  "west",
+  "north",
+  "south",
+  "north_east",
+  "north_west",
+  "south_east",
+  "south_west"
+ ],
+ "ownership_types": {
+  "freehold": "Freehold",
+  "leasehold": "Leasehold",
+  "joint": "Joint Ownership",
+  "power_of_attorney": "Power of Attorney",
+  "inherited": "Inherited",
+  "other": "Other"
+ },
+ "documentation_statuses": {
+  "clear": "Clear Title",
+  "pending": "Documents Pending",
+  "under_verification": "Under Verification",
+  "disputed": "Disputed",
+  "unknown": "Unknown"
+ },
+ "plan_categories": {
+  "agricultural_plan": "Agricultural Land Plan",
+  "residential_layout": "Residential Layout",
+  "survey_sketch": "Survey Sketch",
+  "floor_plan": "Apartment Floor Plan",
+  "building_plan": "Building Plan",
+  "site_plan": "Site Plan",
+  "approval_document": "Approval Document",
+  "brochure": "Property Brochure",
+  "other": "Other Document"
+ },
+ "plan_statuses": {
+  "draft": "Draft",
+  "in_process": "In Process",
+  "under_review": "Under Review",
+  "approved": "Approved",
+  "rejected": "Rejected",
+  "resubmission": "Resubmission"
+ },
+ "followup_priorities": {
+  "low": "Low",
+  "medium": "Medium",
+  "high": "High",
+  "urgent": "Urgent"
+ },
+ "followup_types": {
+  "call": "Phone Call",
+  "site_visit": "Property Visit",
+  "meeting": "Meeting",
+  "negotiation": "Negotiation",
+  "payment": "Payment",
+  "documents": "Document Collection",
+  "other": "Other"
+ },
+ "reminder_choices": {
+  "at_time": "At scheduled time",
+  "5m": "5 minutes before",
+  "15m": "15 minutes before",
+  "30m": "30 minutes before",
+  "1h": "1 hour before",
+  "1d": "1 day before",
+  "custom": "Custom"
+ },
+ "followup_statuses": {
+  "pending": "Pending",
+  "completed": "Completed",
+  "cancelled": "Cancelled"
+ },
+ "purposes": {
+  "self_use": "Self Use",
+  "investment": "Investment",
+  "business": "Business",
+  "agriculture": "Agriculture",
+  "other": "Other"
+ },
+ "payment_preferences": {
+  "full_payment": "Full Payment",
+  "bank_loan": "Bank Loan",
+  "part_loan": "Part Loan",
+  "installments": "Installments",
+  "undecided": "Undecided"
+ },
+ "timelines": {
+  "immediate": "Immediate",
+  "1_3_months": "1–3 Months",
+  "3_6_months": "3–6 Months",
+  "6_12_months": "6–12 Months",
+  "flexible": "Flexible"
+ },
+ "property_fields": {
+  "open_plot": {
+   "venture_name": {
+    "label": "Venture Name",
+    "type": "text"
+   },
+   "plot_number": {
+    "label": "Plot Number",
+    "type": "text"
+   },
+   "dim_east": {
+    "label": "East (ft)",
+    "type": "number"
+   },
+   "dim_west": {
+    "label": "West (ft)",
+    "type": "number"
+   },
+   "dim_north": {
+    "label": "North (ft)",
+    "type": "number"
+   },
+   "dim_south": {
+    "label": "South (ft)",
+    "type": "number"
+   }
+  },
+  "agricultural_land": {
+   "acres": {
+    "label": "Acres",
+    "type": "number"
+   },
+   "cents": {
+    "label": "Cents",
+    "type": "number"
+   },
+   "dim_east": {
+    "label": "East (ft)",
+    "type": "number"
+   },
+   "dim_west": {
+    "label": "West (ft)",
+    "type": "number"
+   },
+   "dim_north": {
+    "label": "North (ft)",
+    "type": "number"
+   },
+   "dim_south": {
+    "label": "South (ft)",
+    "type": "number"
+   }
+  },
+  "apartment": {
+   "apartment_condition": {
+    "label": "Old / New Apartment",
+    "type": "select",
+    "options": [
+     "new",
+     "old"
+    ]
+   },
+   "apartment_name": {
+    "label": "Apartment Name",
+    "type": "text"
+   },
+   "flat_number": {
+    "label": "Flat Number",
+    "type": "text"
+   },
+   "bhk": {
+    "label": "BHK",
+    "type": "select",
+    "options": [
+     "1_rk",
+     "1_bhk",
+     "2_bhk",
+     "3_bhk",
+     "4_bhk",
+     "5plus_bhk"
+    ]
+   },
+   "floor_number": {
+    "label": "Floor Number",
+    "type": "number"
+   },
+   "entrance_facing": {
+    "label": "Main Entrance Facing",
+    "type": "facing"
+   },
+   "plot_area_sq_yards": {
+    "label": "Plot Area (sq yd)",
+    "type": "number"
+   },
+   "common_area_percent": {
+    "label": "Common Area (%)",
+    "type": "number",
+    "max": 100
+   },
+   "uds_sq_yards": {
+    "label": "UDS (sq yd)",
+    "type": "number"
+   },
+   "negotiation_notes": {
+    "label": "Negotiation Notes",
+    "type": "longtext"
+   }
+  },
+  "commercial_building": {
+   "building_name": {
+    "label": "Building Name",
+    "type": "text"
+   },
+   "floors": {
+    "label": "Number of Floors",
+    "type": "number",
+    "max": 200
+   },
+   "dim_east": {
+    "label": "East (ft)",
+    "type": "number"
+   },
+   "dim_west": {
+    "label": "West (ft)",
+    "type": "number"
+   },
+   "dim_north": {
+    "label": "North (ft)",
+    "type": "number"
+   },
+   "dim_south": {
+    "label": "South (ft)",
+    "type": "number"
+   },
+   "building_facing": {
+    "label": "Building Facing",
+    "type": "facing"
+   },
+   "floor_areas": {
+    "label": "Floor Areas (sq ft)",
+    "type": "numlist"
+   },
+   "building_age": {
+    "label": "Building Age (years)",
+    "type": "number",
+    "max": 300
+   },
+   "rental_amount": {
+    "label": "Rental Amount (₹)",
+    "type": "number"
+   },
+   "rental_period": {
+    "label": "Rental Period",
+    "type": "select",
+    "options": [
+     "monthly",
+     "yearly"
+    ]
+   }
+  },
+  "house_villa": {
+   "house_name": {
+    "label": "House / Villa Name",
+    "type": "text"
+   },
+   "door_number": {
+    "label": "Door Number",
+    "type": "text"
+   },
+   "entrance_facing": {
+    "label": "Main Entrance Facing",
+    "type": "facing"
+   },
+   "built_up_sft": {
+    "label": "Built-up Area (sq ft)",
+    "type": "number"
+   },
+   "dim_east": {
+    "label": "East (ft)",
+    "type": "number"
+   },
+   "dim_west": {
+    "label": "West (ft)",
+    "type": "number"
+   },
+   "dim_north": {
+    "label": "North (ft)",
+    "type": "number"
+   },
+   "dim_south": {
+    "label": "South (ft)",
+    "type": "number"
+   }
+  }
+ },
+ "rental_periods": {
+  "monthly": "Monthly",
+  "yearly": "Yearly"
+ },
+ "distance_units": {
+  "ft": "Feet",
+  "m": "Metres",
+  "km": "Kilometres"
+ },
+ "road_access": {
+  "direct": "Direct Road Access",
+  "interior": "Interior Property"
+ },
+ "apartment_conditions": {
+  "new": "New",
+  "old": "Old"
+ },
+ "property_ref_prefix": {
+  "open_plot": "OP",
+  "agricultural_land": "AL",
+  "apartment": "APT",
+  "commercial_building": "CB",
+  "house_villa": "HV"
+ }
+}
