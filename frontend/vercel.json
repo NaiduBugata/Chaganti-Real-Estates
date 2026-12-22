@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
@@ -5,27 +6,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://chaganti-real-estate-backend.vercel.app/api/:path*" },
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
-  ],
-  "headers": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://chaganti-real-estates-pgns.vercel.app/api/:path*"
+    },
     {
       "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-    },
-    {
-      "source": "/((?!assets/).*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      "destination": "/index.html"
     }
   ]
 }
