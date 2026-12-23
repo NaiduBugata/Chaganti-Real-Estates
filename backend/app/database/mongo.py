@@ -92,9 +92,10 @@ def review_files() -> AsyncGridFSBucket:
 
 
 async def ping() -> bool:
+    """True only when all three databases accept their own user's credentials and read access."""
     try:
         _ensure()
-        await _m.auth_client.admin.command("ping")
+        await asyncio.gather(*(db.list_collection_names() for db in (auth_db(), private_db(), approval_db())))
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
