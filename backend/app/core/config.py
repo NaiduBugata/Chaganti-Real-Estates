@@ -114,6 +114,9 @@ class Settings(BaseSettings):
                 raise ValueError(f"{name} must be between 1 and 100")
         if "*" in self.CORS_ALLOWED_ORIGINS:
             raise ValueError("Wildcard CORS origins are not allowed")
+        if self.serverless and not self.is_production and not os.environ.get("CRE_SETUP_SCRIPT"):
+            # Never let a hosted deployment fall back to development defaults (localhost MongoDB).
+            raise ValueError("Vercel deployments require APP_ENV=production in the project's Environment Variables")
         if self.is_production:
             # Never fall back to a local database in production: every URI must be given explicitly.
             if "MONGODB_URI" not in self.model_fields_set:

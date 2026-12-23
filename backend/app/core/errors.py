@@ -4,6 +4,8 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 import logging
 
+from pymongo.errors import ConfigurationError, ConnectionFailure, OperationFailure, PyMongoError
+
 logger = logging.getLogger("cre")
 
 
@@ -72,6 +74,17 @@ def register_error_handlers(app):
         if exc.status_code == 404:  # an address the API does not have (e.g. a backend started before a newer frontend)
             code, msg = "ROUTE_NOT_FOUND", "This feature is not available on the running server"
         return JSONResponse(status_code=exc.status_code, content=_body(code, msg))
+
+    @app.exception_handler(PyMongoError)
+    async def _database(_: Request, exc: PyMongoError):
+        # Unreachable cluster, blocked network access or rejected database credentials: a 503, never a 500.
+        unavailable = isinstance(exc, (ConnectionFailure, ConfigurationError)) or (
+            isinstance(exc, OperationFailure) and exc.code in (13, 18, 8000))
+        if unavailable:
+            logger.error("Database unavailable: %s", type(exc).__name__)
+            return JSONResponse(status_code=503, content=_body("DATABASE_UNAVAILABLE", "The service is temporarily unavailable. Please try again shortly."))
+        logger.exception("Database error: %s", type(exc).__name__)
+        return JSONResponse(status_code=500, content=_body("SERVER_ERROR", "An unexpected error occurred"))
 
     @app.exception_handler(Exception)
     async def _unhandled(_: Request, exc: Exception):
