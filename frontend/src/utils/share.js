@@ -10,8 +10,9 @@ const t = (...a) => i18n.t(...a)
 
 /** Selectable fields per share kind. Private customer data is off by default. */
 const FIELDS = {
+  // Property shares never carry seller identity, seller contact or private notes (no field exists to turn on).
   property: [['property_type', true], ['location', true], ['area', true], ['facing', true], ['price', true], ['negotiable', true],
-    ['description', true], ['customer_contact', false, true], ['notes', false, true], ['agent', true]],
+    ['description', true], ['agent', true]],
   buyer: [['property_type', true], ['location', true], ['area', true], ['budget', true], ['facing', true], ['requirements', true],
     ['customer_contact', false, true], ['notes', false, true], ['agent', true]],
   plan: [['title', true], ['category', true], ['location', true], ['version', true], ['description', false], ['agent', true]],
@@ -37,8 +38,6 @@ export function shareRows(kind, d, sel, label) {
     add('price', 'expected_price', p.total_price ? inr(p.total_price) : null)
     add('negotiable', 'negotiable', p.negotiable ? t('common.yes') : t('common.no'))
     add('description', 'property_details', p.description || p.title)
-    if (sel.customer_contact && d.seller) rows.push([t('share.rows.seller'), `${d.seller.full_name} · ${displayPhone(d.seller.mobile)}`])
-    if (sel.notes && (p.notes || d.seller?.notes)) rows.push([t('share.rows.notes'), p.notes || d.seller?.notes])
   } else if (kind === 'buyer') {
     const r = d.requirement || {}
     const b = d.buyer || {}

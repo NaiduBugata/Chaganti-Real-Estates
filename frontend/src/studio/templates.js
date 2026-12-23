@@ -1,5 +1,8 @@
 import { PALETTE, SIZES } from './engine'
 import { LAYOUTS } from './layouts'
+import { PHOTO_FREE_LAYOUTS } from './photoFree'
+
+const ALL_LAYOUTS = { ...LAYOUTS, ...PHOTO_FREE_LAYOUTS }
 
 /**
  * Versioned template registry. Each entry names its archetype (composition) and the treatment of every section,
@@ -13,6 +16,10 @@ export const THEMES = {
   navy: { bg: '#123559', dark: PALETTE.navy, panel: '#173E66', accent: PALETTE.gold, ink: PALETTE.navy, inkSoft: '#4A5566', paper: '#F6F3EA' },
   charcoal: { bg: '#25303B', dark: PALETTE.charcoal, panel: '#2C3946', accent: PALETTE.champagne, ink: PALETTE.charcoal, inkSoft: '#4D5661', paper: '#F7F4EC' },
   forest: { bg: '#24624E', dark: '#0B3529', panel: PALETTE.forest, accent: PALETTE.champagne, ink: '#0B3529', inkSoft: '#46564F', paper: '#F5F2E6' },
+  // image-free templates carry their own fixed palettes (see photoFree.js)
+  executive: { bg: '#0B4F40', dark: '#062F27', panel: '#0B4F40', accent: '#C9A24B', ink: '#0B2F27', inkSoft: '#53665F', paper: '#FFFFFF' },
+  ivory: { bg: '#F7F2E7', dark: '#1F2326', panel: '#F7F2E7', accent: '#B89656', ink: '#1F2326', inkSoft: '#6A6560', paper: '#F7F2E7' },
+  teal: { bg: '#0E4F57', dark: '#0A3940', panel: '#2E8B57', accent: '#2E8B57', ink: '#10343A', inkSoft: '#557276', paper: '#FFFFFF' },
 }
 const PAPER_LAYOUTS = new Set(['framed', 'collage', 'windowed'])
 
@@ -57,7 +64,15 @@ export const TEMPLATES = [
   T('HV05', 'Signature Luxury', 'house_villa', 'magazine', { heading: 'ribbon', price: 'box', specs: 'chips', footer: 'band' }, ['navy', 'charcoal']),
 ]
 
-export const templatesFor = (category) => TEMPLATES.filter((t) => t.category === category)
+/** Image-free designs for every category: no photo area at all; recommended when a property has no photographs. */
+const PF = (id, name, layout, variant) => ({ ...T(id, name, 'all', layout, {}, [variant]), photoFree: true, image: { main: 0, secondary: 0 } })
+export const PHOTO_FREE_TEMPLATES = [
+  PF('PF01', 'Corporate Executive', 'executive', 'executive'),
+  PF('PF02', 'Luxury Minimalist', 'minimal', 'ivory'),
+  PF('PF03', 'Modern Property Showcase', 'showcase', 'teal'),
+]
+
+export const templatesFor = (category) => [...TEMPLATES.filter((t) => t.category === category), ...PHOTO_FREE_TEMPLATES]
 
 /**
  * Render a template onto a canvas at full resolution. imgs: decoded photographs (first = main), or [] when the
@@ -71,6 +86,6 @@ export function renderPoster(canvas, tpl, data, imgs, { size = 'portrait', varia
   ctx.imageSmoothingQuality = 'high'
   const base = THEMES[variant && tpl.variants.includes(variant) ? variant : tpl.variants[0]]
   const t = { ...base, priceInk: PAPER_LAYOUTS.has(tpl.layout) ? base.ink : PALETTE.champagne, footerInk: PAPER_LAYOUTS.has(tpl.layout) ? base.ink : undefined }
-  LAYOUTS[tpl.layout](ctx, { ...data, quotation: data.quotation }, imgs, { W, H, t, s: { ...tpl.sections, crop } })
+  ALL_LAYOUTS[tpl.layout](ctx, { ...data, quotation: data.quotation }, imgs, { W, H, t, s: { ...tpl.sections, crop } })
   return canvas
 }

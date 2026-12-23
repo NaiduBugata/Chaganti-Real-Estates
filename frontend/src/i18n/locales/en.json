@@ -2427,7 +2427,10 @@
       "emerald": "Emerald",
       "navy": "Navy",
       "charcoal": "Charcoal",
-      "forest": "Forest"
+      "forest": "Forest",
+      "executive": "Executive",
+      "ivory": "Ivory",
+      "teal": "Teal"
     },
     "cta": {
       "call_now": "Call now",
@@ -2448,7 +2451,15 @@
       "ref": "Ref",
       "location": "Location",
       "area": "Area",
-      "agent": "Agent"
+      "agent": "Agent",
+      "selling_price": "Selling Price",
+      "total_area": "Total Area",
+      "property_id": "Property ID",
+      "offered_at": "Offered at",
+      "presented_by": "Presented by",
+      "exclusive": "Exclusive Listing",
+      "specs": "Property Specifications",
+      "highlights": "Highlights"
     },
     "spec": {
       "area": "Plot area",
@@ -2471,7 +2482,8 @@
       "floors": "Floors",
       "rent": "Rental income",
       "building_age": "Building age",
-      "plot_area": "Plot area"
+      "plot_area": "Plot area",
+      "approval": "Approval"
     },
     "floor_value": "Floor {{no}}",
     "floors_value_one": "{{count}} floor",
@@ -2501,7 +2513,10 @@
       "HV02": "The home you have been dreaming of.",
       "HV03": "Contemporary design, timeless comfort.",
       "HV04": "Room to grow, a place to belong.",
-      "HV05": "Signature living, crafted for you."
+      "HV05": "Signature living, crafted for you.",
+      "PF01": "Trusted value, clearly presented.",
+      "PF02": "Refined spaces for discerning buyers.",
+      "PF03": "The right property, at the right place."
     },
     "subtitles": {
       "OP01": "Premium open plot for sale",
@@ -2528,11 +2543,25 @@
       "HV02": "Your dream residence awaits",
       "HV03": "Contemporary house for sale",
       "HV04": "Spacious family home for sale",
-      "HV05": "Luxury residence for sale"
+      "HV05": "Luxury residence for sale",
+      "PF01": "",
+      "PF02": "",
+      "PF03": ""
     },
     "location_label": "Location",
     "te_address_check": "The Telugu address was converted automatically. Please check the spelling of: {{words}}",
-    "te_address_failed": "The address could not be converted to Telugu, so it is shown as entered."
+    "te_address_failed": "The address could not be converted to Telugu, so it is shown as entered.",
+    "filter": {
+      "all": "All templates",
+      "no_photos": "Without Photos"
+    },
+    "filter_label": "Template filter",
+    "recommended": "Recommended",
+    "no_photos_recommend": "This property has no photographs yet. The recommended designs below are made to look complete without photos.",
+    "photo_free_note": "This design is made without photographs, so no photo is used.",
+    "copy_text": "Copy description",
+    "copied": "Property description copied.",
+    "copy_failed": "Could not copy. Select the text and copy it manually."
   },
   "contact": {
     "label": "Contact",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Download, ImageOff, MessageCircle, RotateCcw, Share2 } from '../components/ui/icons'
+import { ArrowLeft, Copy, Download, ImageOff, MessageCircle, RotateCcw, Share2 } from '../components/ui/icons'
 import { useTranslation } from 'react-i18next'
 import Modal from '../components/ui/Modal'
 import { useToast } from '../context/ToastContext'
@@ -9,6 +9,7 @@ import { withTeluguLocation } from '../utils/teluguAddress'
 import { displayPhone } from '../utils/phone'
 import { loadFonts } from './engine'
 import { agentNumbers, buildPosterData } from './data'
+import { posterPdf } from './pdf'
 import { renderPoster, templatesFor } from './templates'
 
 /**
@@ -19,6 +20,23 @@ import { renderPoster, templatesFor } from './templates'
  */
 const CTAS = ['call_now', 'site_visit', 'contact_us']
 const SIZES = ['portrait', 'square', 'story']
+const FORMATS = ['png', 'jpeg', 'pdf']
+
+/** Plain-text description for chats: public property facts and the agent's own contact only (built from poster data). */
+function describe(d) {
+  const lines = [d.property_type + (d.property_id ? ` · ${d.property_id}` : '')]
+  if (d.property_title && d.property_title !== d.property_id) lines.push(d.property_title)
+  if (d.project_name) lines.push(d.project_name)
+  if (d.location) lines.push(`📍 ${d.location}`)
+  if (d.price) lines.push(`${d.labels.price}: ${d.price}${d.price_note ? ` (${d.price_note})` : ''}`)
+  d.specs.forEach((s) => { if (s.key !== 'negotiable') lines.push(`• ${s.label}: ${s.value}`) })
+  if (d.approval_status) lines.push(`• ${d.labels.approval}: ${d.approval_status}`)
+  if (d.highlights) lines.push('', d.highlights)
+  const contact = [d.agent_name, d.phone && `📞 ${d.phone}`, d.whatsapp && d.whatsapp !== d.phone && `WhatsApp ${d.whatsapp}`].filter(Boolean)
+  if (contact.length) lines.push('', `${d.labels.agent}: ${contact.join(' · ')}`)
+  lines.push(d.company_name)
+  return lines.join('\n')
+}
 
 async function loadImage(blob) {
   const url = URL.createObjectURL(blob)
@@ -38,6 +56,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
   const [o, setO] = useState({})
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState(null)
+  const [filter, setFilter] = useState('all')
   const canvasRef = useRef(null)
   // Telugu copy of the property's location fields (the record itself is never changed)
   const [te, setTe] = useState({ property: null, guessed: [], failed: false })
@@ -62,7 +81,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
         for (const m of media) {
           try { photos.push({ id: m.id, name: m.filename, img: await loadImage(await fetchBlob(`${apiBase}/properties/${propertyId}/media/${m.id}/file`)) }) } catch { /* unreadable file: skipped */ }
         }
-        if (!cancelled) setState({ property: pr.property, agent: me, photos })
+        if (!cancelled) { setState({ property: pr.property, agent: me, photos }); setFilter(photos.length ? 'all' : 'no_photos') }
       } catch (e) { if (!cancelled) { toast.error(e); onClose() } }
     })()
     return () => { cancelled = true }
@@ -79,6 +98,12 @@ export default function AdStudio({ open, onClose, propertyId }) {
   }, [state?.property])
 
   const templates = useMemo(() => (state ? templatesFor(state.property.category) : []), [state])
+  const noPhotos = !!state && !state.photos.length
+  // Without photos: the image-free designs lead the gallery (recommended); they stay selectable with photos too.
+  const gallery = useMemo(() => {
+    const list = filter === 'no_photos' ? templates.filter((x) => x.photoFree) : templates
+    return noPhotos ? [...list.filter((x) => x.photoFree), ...list.filter((x) => !x.photoFree)] : list
+  }, [templates, filter, noPhotos])
   const numbers = useMemo(() => agentNumbers(state?.agent), [state])
 
   const dataFor = useCallback((tpl, opts) => {
@@ -93,7 +118,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
     })
   }, [state, numbers, i18n, te.property])
   const imgsFor = useCallback((tpl, opts) => {
-    if (!state?.photos.length) return []
+    if (!state?.photos.length || tpl.photoFree) return []
     const main = state.photos[opts.main]?.img || state.photos[0].img
     const sec = tpl.image.secondary ? (opts.secondary.length ? opts.secondary : state.photos.map((_, i) => i).filter((i) => i !== opts.main))
       .slice(0, tpl.image.secondary).map((i) => state.photos[i]?.img).filter(Boolean) : []
@@ -129,9 +154,14 @@ export default function AdStudio({ open, onClose, propertyId }) {
   const fileFor = async (format = o.format) => {
     await loadFonts()
     renderPoster(canvasRef.current, tpl, data, imgsFor(tpl, o), { size: o.size, variant: o.variant, crop: o.crop })
+    const base = `${ref}-${tpl.id}-${o.size}`
+    if (format === 'pdf') {
+      const jpg = await new Promise((res) => canvasRef.current.toBlob(res, 'image/jpeg', 0.95))
+      return new File([await posterPdf(jpg, canvasRef.current.width, canvasRef.current.height)], `${base}.pdf`, { type: 'application/pdf' })
+    }
     const type = format === 'jpeg' ? 'image/jpeg' : 'image/png'
     const blob = await new Promise((res) => canvasRef.current.toBlob(res, type, 0.93))
-    return new File([blob], `${ref}-${tpl.id}-${o.size}.${format === 'jpeg' ? 'jpg' : 'png'}`, { type })
+    return new File([blob], `${base}.${format === 'jpeg' ? 'jpg' : 'png'}`, { type })
   }
   const download = async (format) => {
     setBusy(format)
@@ -141,14 +171,18 @@ export default function AdStudio({ open, onClose, propertyId }) {
   const share = async (whatsapp) => {
     setBusy(whatsapp ? 'wa' : 'share')
     try {
-      const f = await fileFor()
+      const f = await fileFor(o.format === 'pdf' ? 'png' : o.format)
       if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: data.property_title }); setNotice({ kind: 'handed' }) } catch (e) { if (e?.name !== 'AbortError') setNotice({ kind: 'failed' }) }
+        try { await navigator.share({ files: [f], title: data.property_title || data.property_type, text: describe(data) }); setNotice({ kind: 'handed' }) } catch (e) { if (e?.name !== 'AbortError') setNotice({ kind: 'failed' }) }
         return
       }
       saveBlob(f, f.name)
       setNotice({ kind: whatsapp ? 'whatsapp_web' : 'no_share', name: f.name })
     } finally { setBusy('') }
+  }
+
+  const copyText = async () => {
+    try { await navigator.clipboard.writeText(describe(data)); toast.success(t('studio.copied')) } catch { toast.error(t('studio.copy_failed')) }
   }
 
   const title = state ? t('studio.title', { ref }) : t('studio.loading')
@@ -163,12 +197,15 @@ export default function AdStudio({ open, onClose, propertyId }) {
                 {['en', 'te'].map((l) => <button key={l} type="button" className={o.lang === l ? 'active' : ''} onClick={() => set({ lang: l, quotation: undefined, subtitle: undefined, location: undefined })}>{l === 'en' ? 'English' : 'తెలుగు'}</button>)}
               </div>
             </div>
-            {!state.photos.length && <div className="alert alert-warning"><ImageOff /><div className="alert-body">{t('studio.no_photos')}</div></div>}
+            {noPhotos && <div className="alert alert-info"><ImageOff /><div className="alert-body">{t('studio.no_photos_recommend')}</div></div>}
+            <div className="segmented" role="group" aria-label={t('studio.filter_label')}>
+              {['all', 'no_photos'].map((f) => <button key={f} type="button" className={filter === f ? 'active' : ''} onClick={() => setFilter(f)}>{t(`studio.filter.${f}`)}</button>)}
+            </div>
             <div className="studio-gallery">
-              {templates.map((x) => (
+              {gallery.map((x) => (
                 <button key={x.id} type="button" className="studio-thumb" onClick={() => { setTplId(x.id); set({ variant: x.variants[0] }) }}>
                   {thumbs[x.id] ? <img src={thumbs[x.id]} alt="" /> : <span className="skeleton" style={{ display: 'block', aspectRatio: '4 / 5' }} />}
-                  <span className="studio-thumb-name"><strong>{x.name}</strong><span className="xs muted mono">{x.id}</span></span>
+                  <span className="studio-thumb-name"><strong>{x.name}</strong>{x.photoFree && noPhotos ? <span className="badge badge-success plain xs">{t('studio.recommended')}</span> : <span className="xs muted mono">{x.id}</span>}</span>
                 </button>
               ))}
             </div>
@@ -185,7 +222,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
                 <select className="select" value={tplId} onChange={(e) => { const nx = templates.find((x) => x.id === e.target.value); setTplId(nx.id); set({ variant: nx.variants[0], quotation: undefined, subtitle: undefined }) }}>
                   {templates.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.name}</option>)}
                 </select>
-                <div className="segmented">{tpl.variants.map((v) => <button key={v} type="button" className={(o.variant || tpl.variants[0]) === v ? 'active' : ''} onClick={() => set({ variant: v })}><span className={`swatch sw-${v}`} />{t(`studio.colours.${v}`)}</button>)}</div>
+                {tpl.variants.length > 1 && <div className="segmented">{tpl.variants.map((v) => <button key={v} type="button" className={(o.variant || tpl.variants[0]) === v ? 'active' : ''} onClick={() => set({ variant: v })}><span className={`swatch sw-${v}`} />{t(`studio.colours.${v}`)}</button>)}</div>}
               </section>
               <section>
                 <h4>{t('studio.size_language')}</h4>
@@ -194,7 +231,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
               </section>
               <section>
                 <h4>{t('studio.photo')}</h4>
-                {state.photos.length ? <>
+                {tpl.photoFree ? <p className="xs muted">{t('studio.photo_free_note')}</p> : state.photos.length ? <>
                   <div className="studio-photos">
                     {state.photos.map((p, i) => (
                       <button key={p.id} type="button" className={`studio-photo ${o.main === i ? 'on' : ''}`} onClick={() => set({ main: i, crop: { zoom: 1, ox: 0, oy: 0 }, secondary: o.secondary.filter((x) => x !== i) })} title={p.name} aria-pressed={o.main === i}>
@@ -226,8 +263,8 @@ export default function AdStudio({ open, onClose, propertyId }) {
               <section>
                 <h4>{t('studio.text')}</h4>
                 <label className="field"><span className="label">{t('studio.title_label')}</span><input className="input" maxLength={90} value={o.title ?? data.property_title} onChange={(e) => set({ title: e.target.value })} /></label>
-                <label className="field"><span className="label">{t('studio.subtitle_label')}</span><input className="input" maxLength={90} value={o.subtitle ?? data.subtitle} onChange={(e) => set({ subtitle: e.target.value })} /></label>
-                <label className="field"><span className="label">{t('studio.quote_label')}</span><textarea className="textarea" rows={2} maxLength={120} value={o.quotation ?? data.quotation} onChange={(e) => set({ quotation: e.target.value })} /></label>
+                {!tpl.photoFree && <label className="field"><span className="label">{t('studio.subtitle_label')}</span><input className="input" maxLength={90} value={o.subtitle ?? data.subtitle} onChange={(e) => set({ subtitle: e.target.value })} /></label>}
+                {!tpl.photoFree && <label className="field"><span className="label">{t('studio.quote_label')}</span><textarea className="textarea" rows={2} maxLength={120} value={o.quotation ?? data.quotation} onChange={(e) => set({ quotation: e.target.value })} /></label>}
                 {data.location !== undefined && <label className="field"><span className="label">{t('studio.location_label')}</span><input className="input" maxLength={160} value={o.location ?? data.location} onChange={(e) => set({ location: e.target.value })} /></label>}
                 {o.lang === 'te' && te.failed && <p className="xs text-warning">{t('studio.te_address_failed')}</p>}
                 {o.lang === 'te' && !te.failed && te.guessed.length > 0 && o.location === undefined && <p className="xs muted">{t('studio.te_address_check', { words: te.guessed.join(', ') })}</p>}
@@ -260,9 +297,10 @@ export default function AdStudio({ open, onClose, propertyId }) {
               </div></div>}
               <div className="row wrap end">
                 <div className="segmented" role="group" aria-label={t('studio.format')}>
-                  {['png', 'jpeg'].map((f) => <button key={f} type="button" className={o.format === f ? 'active' : ''} onClick={() => set({ format: f })}>{f.toUpperCase()}</button>)}
+                  {FORMATS.map((f) => <button key={f} type="button" className={o.format === f ? 'active' : ''} onClick={() => set({ format: f })}>{f.toUpperCase()}</button>)}
                 </div>
                 <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => download(o.format)}>{busy === 'png' || busy === 'jpeg' ? <span className="spinner" /> : <Download />} {t('studio.download', { format: o.format.toUpperCase() })}</button>
+                <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={copyText}><Copy /> {t('studio.copy_text')}</button>
                 <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => share(false)}>{busy === 'share' ? <span className="spinner" /> : <Share2 />} {t('studio.share')}</button>
                 <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => share(true)}>{busy === 'wa' ? <span className="spinner" /> : <MessageCircle />} {t('studio.share_whatsapp')}</button>
               </div>

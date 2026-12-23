@@ -15,6 +15,21 @@ export const PLACEHOLDERS = ['company_logo', 'company_name', 'quotation', 'prope
   'property_images', 'location', 'price', 'area', 'facing', 'road_width', 'bedrooms', 'bathrooms', 'floors',
   'approval_status', 'amenities', 'agent_name', 'agency_name', 'phone', 'whatsapp', 'cta']
 
+/**
+ * Seller privacy for every advertisement (posters, PDFs, share text): only public property facts reach a poster.
+ * The seller record, private notes, exact address and coordinates and any seller-, owner-, contact- or
+ * commission-looking detail are removed here, before any template or text builder can read them.
+ */
+const PRIVATE_KEYS = new Set(['seller', 'seller_id', 'new_seller', 'notes', 'address', 'map_url', 'latitude', 'longitude', 'ownership_type'])
+const PRIVATE_DETAIL = /seller|owner|commission|remark|note|contact|mobile|phone|email|whatsapp|aadhaar|pan_/i
+export function publicProperty(p) {
+  if (!p) return p
+  const out = {}
+  for (const [k, v] of Object.entries(p)) if (!PRIVATE_KEYS.has(k) && !PRIVATE_DETAIL.test(k)) out[k] = v
+  out.details = Object.fromEntries(Object.entries(p.details || {}).filter(([k]) => !PRIVATE_DETAIL.test(k)))
+  return out
+}
+
 const present = (v) => v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '—'
 
 /**
@@ -84,7 +99,7 @@ function headlineArea(x) {
  */
 export function buildPosterData(property, agent, lang, edits = {}) {
   const tt = i18n.getFixedT(lang)
-  const p = property
+  const p = publicProperty(property)
   const d = p.details || {}
   const c = savedCalc(p)
   const u = (unit) => tt(`units.short.${unit}`)
@@ -114,14 +129,17 @@ export function buildPosterData(property, agent, lang, edits = {}) {
     property_title: (edits.title ?? p.title) || project || '',
     project_name: project && project !== p.title ? project : '',
     subtitle: edits.subtitle ?? '',
-    property_id: p.property_ref,
+    property_id: p.property_ref || '',
     location: edits.location ?? location,
     price: edits.showPrice === false || !p.total_price ? '' : inr(p.total_price),
     price_note: p.negotiable && edits.showPrice !== false && p.total_price ? tt('ads.negotiable') : '',
     area: headlineArea(x) || '',
     facing: allSpecs.find((s) => s.key === 'facing')?.value || '',
     floors: present(d.floors) ? String(d.floors) : '',
-    bedrooms: '', bathrooms: '', road_width: '', approval_status: '', amenities: '', // not stored by the app
+    bedrooms: '', bathrooms: '', road_width: '', amenities: '', // not stored by the app
+    approval_status: p.documentation_status === 'clear' ? tt('status.clear') : '',
+    rate: p.price_per_unit ? `${inr(p.price_per_unit)} / ${u(p.price_unit || p.area_unit || 'sq_yard')}` : '',
+    highlights: present(p.description) ? String(p.description).replace(/\s+/g, ' ').trim() : '',
     specs: allSpecs.filter((s) => specOn[s.key] !== false),
     all_specs: allSpecs,
     agent_name: lang === 'te' && user.display_name_te ? user.display_name_te : (user.full_name || ''),
@@ -132,6 +150,9 @@ export function buildPosterData(property, agent, lang, edits = {}) {
     labels: {
       price: tt('studio.label.price'), call: tt('studio.label.call'), whatsapp: tt('studio.label.whatsapp'), ref: tt('studio.label.ref'),
       location: tt('studio.label.location'), area: tt('studio.label.area'), no_photo: tt('studio.no_photo'), agent: tt('studio.label.agent'),
+      selling_price: tt('studio.label.selling_price'), total_area: tt('studio.label.total_area'), property_id: tt('studio.label.property_id'),
+      offered_at: tt('studio.label.offered_at'), presented_by: tt('studio.label.presented_by'), exclusive: tt('studio.label.exclusive'),
+      specs: tt('studio.label.specs'), highlights: tt('studio.label.highlights'), approval: tt('studio.spec.approval'), rate: tt('studio.spec.rate'),
     },
     lang,
     category: p.category,
