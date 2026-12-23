@@ -20,11 +20,25 @@ The administrator must replace the initial password at first sign-in. The passwo
 never printed. An existing administrator is never changed (no password reset on re-runs).
 """
 import asyncio
+import getpass
 import os
+from pathlib import Path
 import re
 import sys
 
 os.environ["CRE_SETUP_SCRIPT"] = "1"
+SKIP_ADMIN = "--skip-admin" in sys.argv
+ADMIN_ONLY = "--admin-only" in sys.argv
+# Optional local file with the production connection values (git-ignored; deleted after the administrator exists).
+SETUP_FILE = Path(__file__).resolve().parents[1] / ".env.setup"
+if SETUP_FILE.exists():
+    for line in SETUP_FILE.read_text(encoding="utf-8").splitlines():
+        k, sep, v = line.partition("=")
+        if sep and k.strip() and not k.strip().startswith("#"):
+            os.environ.setdefault(k.strip(), v.strip())
+# Never let the local development .env supply the production administrator.
+for k in ("ADMIN_BOOTSTRAP_EMAIL", "ADMIN_BOOTSTRAP_PASSWORD"):
+    os.environ.setdefault(k, "")
 if os.environ.get("MONGODB_SETUP_URI"):
     for k in ("MONGODB_URI", "MONGODB_PRIVATE_URI", "MONGODB_APPROVAL_URI"):
         os.environ[k] = os.environ["MONGODB_SETUP_URI"]
@@ -59,10 +73,19 @@ async def main() -> None:
     s = get_settings()
     email = (s.admin_email or "").strip().lower()
     password = s.admin_password or ""
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    if not SKIP_ADMIN and not password and sys.stdin.isatty():
+        email = email or input("Administrator email: ").strip().lower()
+        password = getpass.getpass("Initial administrator password (12+ characters, letters and numbers): ")
+        if password != getpass.getpass("Repeat the password: "):
+            print("ERROR: the passwords do not match.")
+            sys.exit(1)
+    if SKIP_ADMIN:
+        pass
+    elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         print("ERROR: ADMIN_USERNAME must be the administrator's email address (administrators sign in with email).")
         sys.exit(1)
-    if len(password) < 12 or not (re.search(r"[A-Za-z]", password) and re.search(r"\d", password)):
+    weak = len(password) < 12 or not (re.search(r"[A-Za-z]", password) and re.search(r"\d", password))
+    if not SKIP_ADMIN and weak:
         print("ERROR: ADMIN_PASSWORD must be at least 12 characters with letters and numbers.")
         sys.exit(1)
     try:
@@ -71,21 +94,22 @@ async def main() -> None:
         print(f"ERROR: cannot reach MongoDB ({type(exc).__name__}). Check the URI, the database user and Atlas Network Access.")
         sys.exit(1)
     print("Connected to MongoDB.")
-    existing = await business_records()
-    if existing:
-        print("STOPPED: these collections already contain records, so this is not a fresh database. Nothing was changed:")
-        for n in existing:
-            print("  -", n)
-        await mongo.close()
-        sys.exit(2)
-
-    created = await initialize(mongo.auth_db(), mongo.private_db(), mongo.approval_db())
-    print(f"Databases: {s.MONGODB_DATABASE}, {s.MONGODB_PRIVATE_DATABASE}, {s.MONGODB_APPROVAL_DATABASE}")
-    print(f"Collections created: {len(created)}; indexes and validation rules verified.")
+    if not ADMIN_ONLY:
+        existing = await business_records()
+        if existing:
+            # Never delete or overwrite: only missing collections, indexes and rules are added below.
+            print("NOTE: these collections already contain records; they are kept as they are:")
+            for n in existing:
+                print("  -", n)
+        created = await initialize(mongo.auth_db(), mongo.private_db(), mongo.approval_db())
+        print(f"Databases: {s.MONGODB_DATABASE}, {s.MONGODB_PRIVATE_DATABASE}, {s.MONGODB_APPROVAL_DATABASE}")
+        print(f"Collections created: {len(created)}; indexes and validation rules verified.")
 
     users = mongo.auth_db().users
     admin = await users.find_one({"role": "admin"})
-    if admin:
+    if SKIP_ADMIN:
+        print("Administrator: " + ("exists." if admin else "not created yet (run again with --admin-only)."))
+    elif admin:
         print("An administrator already exists; it was left unchanged.")
     else:
         now = utcnow()
@@ -95,12 +119,15 @@ async def main() -> None:
                                     "created_at": now, "updated_at": now, "password_changed_at": now,
                                     "preferences": {"language": None, "language_selected": False, "theme": "light"}})
             print("Initial administrator created. Sign in at /admin/login; you will be asked to set a new password.")
+            if ADMIN_ONLY and SETUP_FILE.exists():
+                SETUP_FILE.unlink()  # the connection values are no longer needed on this PC
+                print("Removed backend/.env.setup.")
         except DuplicateKeyError:
             print("An account with that email already exists; nothing changed.")
     counts = {db.name: sum([await db[n].count_documents({}) for n in await db.list_collection_names() if not n.startswith("system.")])
               for db in (mongo.auth_db(), mongo.private_db(), mongo.approval_db())}
     print("Documents per database:", counts)
-    print("Done. Now remove ADMIN_PASSWORD and MONGODB_SETUP_URI from this terminal and never add them to Vercel.")
+    print("Done. Never add ADMIN_PASSWORD or a setup connection string to Vercel.")
     await mongo.close()
 
 
