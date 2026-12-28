@@ -16,7 +16,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import ErrorState from '../../components/ui/ErrorState'
 import { PageLoader } from '../../components/ui/LoadingSkeleton'
 import Modal from '../../components/ui/Modal'
-import StatusBadge from '../../components/ui/StatusBadge'
+import StatusBadge, { MetaItem } from '../../components/ui/StatusBadge'
 import { useMeta } from '../../context/MetaContext'
 import { useToast } from '../../context/ToastContext'
 import useFetch from '../../hooks/useFetch'
@@ -76,30 +76,34 @@ export default function PropertyDetail() {
           <Link className="btn btn-secondary" to={`/properties/${id}/edit`}><Pencil /> {t('actions.edit')}</Link>
           <button className="btn btn-danger-outline" onClick={() => setDel(true)}><Trash2 /> {t('actions.delete')}</button>
         </>} />
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)' }}>
-        <div className="card" style={{ overflow: 'hidden' }}>
-          <div style={{ aspectRatio: '16 / 9', background: 'var(--surface-secondary)', display: 'grid', placeItems: 'center' }}>
+      <div className={`grid pd-top${primary ? '' : ' no-photo'}`} style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)' }}>
+        <div className="card pd-photo" style={{ overflow: 'hidden' }}>
+          <div className="pd-photo-box" style={{ background: 'var(--surface-secondary)', display: 'grid', placeItems: 'center' }}>
             {primary ? <img src={primary.url} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="state"><div className="state-icon"><CatIcon /></div><p className="small">{t('media.no_photos')}</p></div>}
           </div>
         </div>
-        <div className="card card-pad stack">
+        <div className="card pd-sum">
           {p.is_draft && <div className="alert alert-warning"><FileClock /><span className="alert-body small">{t('properties.draft_notice')} <Link to={`/properties/${id}/edit`}>{t('properties.complete_now')}</Link></span></div>}
-          <div className="row wrap">{p.is_draft && <span className="badge badge-warning plain">{t('status.draft')}</span>}<StatusBadge status={p.status} label={label('property_statuses', p.status)} /><span className="badge badge-primary plain">{label('property_categories', p.category)}</span><span className="badge badge-muted plain mono">{p.property_ref}</span></div>
-          <div>
-            <div className="price-tag">{inr(p.total_price)}</div>
-            {p.price_per_unit && <div className="small muted">{t('properties.price_per', { price: inr(p.price_per_unit), unit: unitShort(p.price_unit) })} · {area(p.total_area, p.area_unit)}</div>}
-            <div className="small muted">{p.negotiable ? t('properties.negotiable') : t('properties.fixed_price')}</div>
+          <div className="pd-meta">
+            {p.is_draft && <StatusBadge status="draft" label={t('status.draft')} tone="warning" />}
+            <StatusBadge status={p.status} label={label('property_statuses', p.status)} />
+            <MetaItem icon={CatIcon} tone="primary">{label('property_categories', p.category)}</MetaItem>
+            <MetaItem className="mono">{p.property_ref}</MetaItem>
           </div>
-          <div className="row top"><MapPin size={17} className="muted" style={{ marginTop: 2 }} /><div className="small">{location(p)}{p.landmark && <div className="muted">{t('properties.near', { landmark: p.landmark })}</div>}{p.map_url && <a href={p.map_url} target="_blank" rel="noopener noreferrer">{t('properties.open_map')}</a>}</div></div>
-          <div className="divider" />
-          {!p.seller && <div className="small muted">{t('properties.no_seller')} <Link to={`/properties/${id}/edit`}>{t('properties.link_seller')}</Link></div>}
-          {p.seller && (
-            <div className="row">
-              <div className="list-icon"><UserRound /></div>
-              <div className="grow"><Link to={`/sellers/${p.seller.id}`} style={{ fontWeight: 600 }}>{p.seller.full_name}</Link><div className="xs muted">{displayPhone(p.seller.mobile)}</div></div>
-              <CallButton number={p.seller.mobile} name={p.seller.full_name} />
-            </div>
-          )}
+          <div className="pd-price">
+            <div className="pd-price-total">{inr(p.total_price)}</div>
+            {p.price_per_unit && <div className="pd-price-sub">{t('properties.price_per', { price: inr(p.price_per_unit), unit: unitShort(p.price_unit) })} · {area(p.total_area, p.area_unit)}</div>}
+            <div className="pd-price-note">{p.negotiable ? t('properties.negotiable') : t('properties.fixed_price')}</div>
+          </div>
+          <div className="pd-loc"><MapPin aria-hidden="true" /><div>{location(p)}{p.landmark && <div className="muted">{t('properties.near', { landmark: p.landmark })}</div>}{p.map_url && <a href={p.map_url} target="_blank" rel="noopener noreferrer">{t('properties.open_map')}</a>}</div></div>
+          <div className="pd-contact">
+            {!p.seller && <div className="small muted">{t('properties.no_seller')} <Link to={`/properties/${id}/edit`}>{t('properties.link_seller')}</Link></div>}
+            {p.seller && <>
+              <div className="pd-avatar"><UserRound aria-hidden="true" /></div>
+              <div className="pd-person"><Link to={`/sellers/${p.seller.id}`}>{p.seller.full_name}</Link><div className="pd-phone">{displayPhone(p.seller.mobile)}</div></div>
+              <span className="pd-call"><CallButton number={p.seller.mobile} name={p.seller.full_name} /></span>
+            </>}
+          </div>
         </div>
       </div>
       <style>{`@media (max-width: 960px){ .stack > .grid[style] { grid-template-columns: 1fr !important; } }`}</style>

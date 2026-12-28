@@ -2452,7 +2452,8 @@
     "sizes": {
       "portrait": "Portrait 1080×1350",
       "square": "Square 1080×1080",
-      "story": "Story 1080×1920"
+      "story": "Story 1080×1920",
+      "tall": "Portrait 3:4 1080×1440"
     },
     "colours": {
       "emerald": "Emerald",
@@ -2592,7 +2593,18 @@
     "photo_free_note": "This design is made without photographs, so no photo is used.",
     "copy_text": "Copy description",
     "copied": "Property description copied.",
-    "copy_failed": "Could not copy. Select the text and copy it manually."
+    "copy_failed": "Could not copy. Select the text and copy it manually.",
+    "plot": {
+      "not_to_scale": "Not to scale",
+      "road": "Road",
+      "plot_no": "Plot No.",
+      "total_area": "Total Area",
+      "rate": "Rate",
+      "total_price": "Total Price",
+      "facing": "Facing",
+      "approval": "Approval",
+      "call": "Call"
+    }
   },
   "contact": {
     "label": "Contact",

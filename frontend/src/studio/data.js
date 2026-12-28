@@ -156,8 +156,33 @@ export function buildPosterData(property, agent, lang, edits = {}) {
     },
     lang,
     category: p.category,
+    plot: plotFacts(p, d, tt, u, headlineArea(x)),
   }
   return values
+}
+
+/**
+ * Plot facts for the diagram templates, read only from the stored boundary dimensions (feet), road facings and area.
+ * Nothing is assumed: missing sides stay missing, and an area is computed only for a confirmed rectangle
+ * (east = west and north = south) when no area is stored.
+ */
+const SIDES = ['east', 'west', 'north', 'south']
+function plotFacts(p, d, tt, u, storedArea) {
+  const dim = (k) => (Number(d[k]) > 0 ? Number(d[k]) : null)
+  const e = dim('dim_east'); const w = dim('dim_west'); const n = dim('dim_north'); const s = dim('dim_south')
+  const rect = !!(e && w && n && s && e === w && n === s)
+  let area = storedArea || ''
+  if (!area && rect) area = `${num2((e * n) / 9)} ${u('sq_yard')}`
+  return {
+    e, w, n, s, rect,
+    roads: (p.road_facings || (p.facing ? [p.facing] : [])).filter((f) => SIDES.includes(f)),
+    plot_no: present(d.plot_number) ? String(d.plot_number) : '',
+    venture: present(d.venture_name) ? String(d.venture_name) : '',
+    area,
+    ft: tt('ads.ft'),
+    dirs: Object.fromEntries(SIDES.map((k) => [k, tt(`enums.facings.${k}`)])),
+    labels: tt('studio.plot', { returnObjects: true }),
+  }
 }
 
 /** Contact numbers the agent may use on a poster: only their own registered numbers. */

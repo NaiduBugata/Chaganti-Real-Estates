@@ -19,7 +19,7 @@ import { renderPoster, templatesFor } from './templates'
  * (or downloads it), and the agent chooses the chat and sends it themselves.
  */
 const CTAS = ['call_now', 'site_visit', 'contact_us']
-const SIZES = ['portrait', 'square', 'story']
+const SIZES = ['portrait', 'tall', 'square', 'story']
 const FORMATS = ['png', 'jpeg', 'pdf']
 
 /** Plain-text description for chats: public property facts and the agent's own contact only (built from poster data). */
@@ -203,7 +203,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
             </div>
             <div className="studio-gallery">
               {gallery.map((x) => (
-                <button key={x.id} type="button" className="studio-thumb" onClick={() => { setTplId(x.id); set({ variant: x.variants[0] }) }}>
+                <button key={x.id} type="button" className="studio-thumb" onClick={() => { setTplId(x.id); set({ variant: x.variants[0], ...(x.diagram ? { size: 'tall' } : {}) }) }}>
                   {thumbs[x.id] ? <img src={thumbs[x.id]} alt="" /> : <span className="skeleton" style={{ display: 'block', aspectRatio: '4 / 5' }} />}
                   <span className="studio-thumb-name"><strong>{x.name}</strong>{x.photoFree && noPhotos ? <span className="badge badge-success plain xs">{t('studio.recommended')}</span> : <span className="xs muted mono">{x.id}</span>}</span>
                 </button>
@@ -219,7 +219,7 @@ export default function AdStudio({ open, onClose, propertyId }) {
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTplId(null)}><ArrowLeft /> {t('studio.all_templates')}</button>
               <section>
                 <h4>{t('studio.template')}</h4>
-                <select className="select" value={tplId} onChange={(e) => { const nx = templates.find((x) => x.id === e.target.value); setTplId(nx.id); set({ variant: nx.variants[0], quotation: undefined, subtitle: undefined }) }}>
+                <select className="select" value={tplId} onChange={(e) => { const nx = templates.find((x) => x.id === e.target.value); setTplId(nx.id); set({ variant: nx.variants[0], quotation: undefined, subtitle: undefined, ...(nx.diagram ? { size: 'tall' } : {}) }) }}>
                   {templates.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.name}</option>)}
                 </select>
                 {tpl.variants.length > 1 && <div className="segmented">{tpl.variants.map((v) => <button key={v} type="button" className={(o.variant || tpl.variants[0]) === v ? 'active' : ''} onClick={() => set({ variant: v })}><span className={`swatch sw-${v}`} />{t(`studio.colours.${v}`)}</button>)}</div>}

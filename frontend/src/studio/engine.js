@@ -20,7 +20,7 @@ import '@fontsource/montserrat/700.css'
 export const PALETTE = {
   emerald: '#062D26', navy: '#071A2E', forest: '#174C3C', gold: '#C99A38', champagne: '#E9D39A', ivory: '#F8F5EC', charcoal: '#121820',
 }
-export const SIZES = { portrait: [1080, 1350], square: [1080, 1080], story: [1080, 1920] }
+export const SIZES = { portrait: [1080, 1350], tall: [1080, 1440], square: [1080, 1080], story: [1080, 1920] }
 export const SERIF = '"Playfair Display", "Noto Sans Telugu", Georgia, serif'
 export const SANS = 'Montserrat, "Noto Sans Telugu", Arial, sans-serif'
 export const font = (weight, size, family = SANS, italic = false) => `${italic ? 'italic ' : ''}${weight} ${Math.round(size)}px ${family}`

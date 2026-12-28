@@ -1,8 +1,9 @@
 import { PALETTE, SIZES } from './engine'
 import { LAYOUTS } from './layouts'
 import { PHOTO_FREE_LAYOUTS } from './photoFree'
+import { PLOT_LAYOUTS } from './plotAds'
 
-const ALL_LAYOUTS = { ...LAYOUTS, ...PHOTO_FREE_LAYOUTS }
+const ALL_LAYOUTS = { ...LAYOUTS, ...PHOTO_FREE_LAYOUTS, ...PLOT_LAYOUTS }
 
 /**
  * Versioned template registry. Each entry names its archetype (composition) and the treatment of every section,
@@ -19,6 +20,9 @@ export const THEMES = {
   // image-free templates carry their own fixed palettes (see photoFree.js)
   executive: { bg: '#0B4F40', dark: '#062F27', panel: '#0B4F40', accent: '#C9A24B', ink: '#0B2F27', inkSoft: '#53665F', paper: '#FFFFFF' },
   ivory: { bg: '#F7F2E7', dark: '#1F2326', panel: '#F7F2E7', accent: '#B89656', ink: '#1F2326', inkSoft: '#6A6560', paper: '#F7F2E7' },
+  blueprint: { bg: '#FFFFFF', dark: '#111111', panel: '#FFFFFF', accent: '#111111', ink: '#111111', inkSoft: '#444444', paper: '#FFFFFF' },
+  corpplot: { bg: '#F7FAF8', dark: '#174C3C', panel: '#36745F', accent: '#36745F', ink: '#163A30', inkSoft: '#5C6F67', paper: '#F7FAF8' },
+  plotmap: { bg: '#EEF6F1', dark: '#0F3D33', panel: '#2E7D57', accent: '#2E7D57', ink: '#163A30', inkSoft: '#5F716A', paper: '#FFFFFF' },
   teal: { bg: '#0E4F57', dark: '#0A3940', panel: '#2E8B57', accent: '#2E8B57', ink: '#10343A', inkSoft: '#557276', paper: '#FFFFFF' },
 }
 const PAPER_LAYOUTS = new Set(['framed', 'collage', 'windowed'])
@@ -72,7 +76,15 @@ export const PHOTO_FREE_TEMPLATES = [
   PF('PF03', 'Modern Property Showcase', 'showcase', 'teal'),
 ]
 
-export const templatesFor = (category) => [...TEMPLATES.filter((t) => t.category === category), ...PHOTO_FREE_TEMPLATES]
+/** Plot diagram designs drawn from the stored boundary dimensions and road facings: open plots only. */
+const DG = (id, name, layout, variant) => ({ ...PF(id, name, layout, variant), diagram: true, category: 'open_plot' })
+export const DIAGRAM_TEMPLATES = [
+  DG('DG01', 'Classic Plot Blueprint', 'blueprint', 'blueprint'),
+  DG('DG02', 'Corporate Plot Blueprint', 'corpPlot', 'corpplot'),
+  DG('DG03', 'Modern Property Map', 'plotMap', 'plotmap'),
+]
+
+export const templatesFor = (category) => [...TEMPLATES.filter((t) => t.category === category), ...DIAGRAM_TEMPLATES.filter((t) => t.category === category), ...PHOTO_FREE_TEMPLATES]
 
 /**
  * Render a template onto a canvas at full resolution. imgs: decoded photographs (first = main), or [] when the

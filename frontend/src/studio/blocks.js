@@ -227,8 +227,8 @@ function refText(ctx, d, x, y, color, align = 'right') {
 }
 function agentText(ctx, d, x, y, w, { ink, soft, align = 'left', nameMax = 30 }) {
   let yy = y
-  if (d.agent_name) yy = draw(ctx, fit(ctx, d.agent_name, { weight: 700, max: nameMax, min: 16, maxW: w }), x, yy, { color: ink, align }) + 6
-  if (d.agency_name) yy = draw(ctx, fit(ctx, d.agency_name, { weight: 500, max: 20, min: 13, maxW: w, maxLines: 1 }), x, yy, { color: soft, align }) + 4
+  if (d.agent_name) yy = draw(ctx, fit(ctx, d.agent_name, { weight: 700, max: nameMax, min: 18, maxW: w, maxLines: 2, lh: 1.1 }), x, yy, { color: ink, align }) + 6
+  if (d.company_name) yy = draw(ctx, fit(ctx, d.company_name, { weight: 500, max: 20, min: 13, maxW: w, maxLines: 1 }), x, yy, { color: soft, align }) + 4
   return yy
 }
 function contacts(ctx, d, x, y, w, { ink, iconColor, size = 26, align = 'left', gap = 10 }) {
@@ -284,8 +284,8 @@ export function footer(ctx, d, b, style, t) {
     const ctaW = 420
     cta(ctx, d, cx - ctaW / 2, b.y + 34, ctaW, 70, { fill: t.ctaFill === 'emerald' ? PALETTE.emerald : gold(ctx, cx - ctaW / 2, b.y, ctaW, 70), ink: t.ctaFill === 'emerald' ? PALETTE.champagne : PALETTE.emerald })
     let y = contacts(ctx, d, cx, b.y + 128, b.w - 120, { ink, iconColor: t.accent, size: 30, align: 'center', gap: 4 })
-    const line = [d.agent_name, d.agency_name].filter(Boolean).join(' · ')
-    if (line) y = draw(ctx, fit(ctx, line, { weight: 600, max: 22, min: 14, maxW: b.w - 120 }), cx, y + 2, { color: t.footerSoft || 'rgba(248,245,236,0.7)', align: 'center' })
+    if (d.agent_name) y = draw(ctx, fit(ctx, d.agent_name, { weight: 700, max: 26, min: 15, maxW: b.w - 120 }), cx, y + 2, { color: ink, align: 'center' })
+    if (d.company_name) y = draw(ctx, fit(ctx, d.company_name, { weight: 500, max: 18, min: 12, maxW: b.w - 120 }), cx, y + 4, { color: t.footerSoft || 'rgba(248,245,236,0.7)', align: 'center' })
     refText(ctx, d, b.x + b.w - 40, b.y + b.h - 30, t.refInk || 'rgba(248,245,236,0.4)')
     return
   }

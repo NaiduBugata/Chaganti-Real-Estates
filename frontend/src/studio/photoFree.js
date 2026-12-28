@@ -174,9 +174,9 @@ function executive(ctx, d, _imgs, { W, H }) {
   ctx.fillStyle = EX.deep; ctx.fillRect(0, fy, W, footH)
   ctx.fillStyle = gold(ctx, 0, fy, W, 4); ctx.fillRect(0, fy, W, 4)
   const lw = W * 0.55
-  let ay = fy + 34
-  ay += 8
-  if (d.agent_name) ay = draw(ctx, fit(ctx, d.agent_name, { weight: 700, family: SERIF, max: 38, min: 20, maxW: lw - PAD }), PAD, ay, { color: EX.white }) + 10
+  let ay = fy + 26
+  ay = draw(ctx, fit(ctx, d.lang === 'te' ? d.company_name : d.company_name.toUpperCase(), { weight: 600, max: L(d, 16), min: 11, maxW: lw - PAD, ls: 0.2 }), PAD, ay, { color: EX.gold }) + 8
+  if (d.agent_name) ay = draw(ctx, fit(ctx, d.agent_name, { weight: 700, family: SERIF, max: 36, min: 18, maxW: lw - PAD }), PAD, ay, { color: EX.white }) + 8
   contactLine(ctx, d, PAD, ay, lw - PAD + 40, { ink: EX.white, iconColor: EX.gold, size: 26 })
   const ctaW = W - lw - PAD - 20
   const ch = 70
@@ -281,7 +281,7 @@ function minimal(ctx, d, _imgs, { W, H }) {
   }
   ctx.fillStyle = LX.hair; ctx.fillRect(110, fy, W - 220, 1)
   let ay = fy + 22
-  const pb = fit(ctx, d.labels.presented_by.toUpperCase(), { weight: 600, max: L(d, 14), min: L(d, 10), maxW: inner, ls: 0.34 })
+  const pb = fit(ctx, d.lang === 'te' ? d.company_name : d.company_name.toUpperCase(), { weight: 600, max: L(d, 14), min: L(d, 10), maxW: inner, ls: 0.34 })
   ay = draw(ctx, pb, cx, ay, { color: LX.gold, align: 'center' }) + 8
   if (d.agent_name) ay = draw(ctx, fit(ctx, d.agent_name, { weight: 600, family: SERIF, max: 36, min: 20, maxW: inner }), cx, ay, { color: LX.ink, align: 'center' }) + 8
   ay = contactLine(ctx, d, 110, ay, W - 220, { ink: LX.ink, iconColor: LX.gold, size: 24, align: 'center' })
@@ -397,8 +397,9 @@ function showcase(ctx, d, _imgs, { W, H }) {
   const fy = H - footH
   ctx.fillStyle = linear(ctx, 0, fy, W, fy + footH, [[0, MS.sea], [1, MS.teal]]); ctx.fillRect(0, fy, W, footH)
   const lw = W * 0.58
-  let ay = fy + (sq ? 26 : 34)
-  if (d.agent_name) ay = draw(ctx, fit(ctx, d.agent_name, { weight: 700, max: 34, min: 18, maxW: lw - PAD }), PAD, ay, { color: MS.white }) + 12
+  let ay = fy + (sq ? 18 : 24)
+  ay = draw(ctx, fit(ctx, d.lang === 'te' ? d.company_name : d.company_name.toUpperCase(), { weight: 600, max: L(d, 16), min: 11, maxW: lw - PAD, ls: 0.18 }), PAD, ay, { color: '#CFF0E0' }) + 6
+  if (d.agent_name) ay = draw(ctx, fit(ctx, d.agent_name, { weight: 700, max: 32, min: 16, maxW: lw - PAD }), PAD, ay, { color: MS.white }) + 8
   contactLine(ctx, d, PAD, ay, lw - PAD + 30, { ink: MS.white, iconColor: '#CFF0E0', size: 26 })
   const ctaW = W - lw - PAD
   const chh = 68
