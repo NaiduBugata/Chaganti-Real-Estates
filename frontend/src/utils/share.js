@@ -74,7 +74,7 @@ export function buildShareText(kind, d, sel, label, agent) {
   shareRows(kind, d, sel, label).forEach(([k, v]) => lines.push(`${k}: ${v}`))
   if (kind === 'plan') lines.push('', t('share.plan_note'))
   lines.push('', LINE)
-  if (sel.agent && agent) lines.push('', `${t('share.contact_agent')}: ${agent.full_name}`, `${t('share.mobile')}: ${displayPhone(agent.mobile)}`)
+  if (sel.agent && agent) lines.push('', agent.full_name, `${t('share.mobile')}: ${displayPhone(agent.mobile)}`)
   lines.push('', brand)
   return lines.join('\n')
 }
@@ -91,7 +91,7 @@ export async function downloadBrochure(kind, d, sel, label, ref) {
     rows: shareRows(kind, d, sel, label).map(([k, v]) => ({ label: k, value: String(v) })),
     note: kind === 'plan' ? t('share.plan_note') : null,
     include_agent: !!sel.agent,
-    agent_label: t('share.contact_agent'),
+    agent_label: t('share.contact'),
     mobile_label: t('share.mobile'),
     footer_text: t('share.pdf_footer', { date: date(new Date().toISOString()) }),
     page_label: t('share.pdf_page'),

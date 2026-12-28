@@ -21,8 +21,8 @@ function items(d, { withApproval = true } = {}) {
 }
 function contactLine(ctx, d, x, y, w, { ink, iconColor, size = 28, align = 'left' }) {
   const rows = []
-  if (d.phone) rows.push({ icon: 'phone', text: d.phone })
-  if (d.whatsapp && d.whatsapp !== d.phone) rows.push({ icon: 'whatsapp', text: d.whatsapp })
+  if (d.phone) rows.push({ icon: 'phone', text: `${d.labels.call}: ${d.phone}` })
+  if (d.whatsapp && d.whatsapp !== d.phone) rows.push({ icon: 'whatsapp', text: `${d.labels.whatsapp}: ${d.whatsapp}` })
   if (!rows.length) return y
   ctx.font = font(700, size)
   const gap = 34
@@ -175,8 +175,7 @@ function executive(ctx, d, _imgs, { W, H }) {
   ctx.fillStyle = gold(ctx, 0, fy, W, 4); ctx.fillRect(0, fy, W, 4)
   const lw = W * 0.55
   let ay = fy + 34
-  const al = fit(ctx, d.labels.agent.toUpperCase(), { weight: 600, max: L(d, 15), min: L(d, 11), maxW: lw, ls: 0.22 })
-  ay = draw(ctx, al, PAD, ay, { color: EX.gold }) + 8
+  ay += 8
   if (d.agent_name) ay = draw(ctx, fit(ctx, d.agent_name, { weight: 700, family: SERIF, max: 38, min: 20, maxW: lw - PAD }), PAD, ay, { color: EX.white }) + 10
   contactLine(ctx, d, PAD, ay, lw - PAD + 40, { ink: EX.white, iconColor: EX.gold, size: 26 })
   const ctaW = W - lw - PAD - 20

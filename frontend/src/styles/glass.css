@@ -179,7 +179,7 @@ body, .bg-ambient-mesh, .auth-page, .pub {
 .pub-points li:nth-child(odd) { background: linear-gradient(160deg, var(--g-sage-panel), var(--g-panel)); }
 .pub-footer { background: rgba(248, 250, 247, 0.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--g-border); box-shadow: 0 -1px 0 0 var(--g-edge); }
 [data-theme="dark"] .pub-footer { background: rgba(20, 27, 23, 0.72); }
-.pub-about > .stack, .pub-contact > .stack { min-width: 0; }
+.pub-about > .stack { min-width: 0; }
 
 /* =====================================================================================================
    Login / Signup: balanced split screen, glass branding panel and glass form panel
@@ -203,7 +203,6 @@ body, .bg-ambient-mesh, .auth-page, .pub {
 .auth-card { width: 100%; max-width: 460px; margin: 0 auto; border-radius: 18px; padding: clamp(20px, 3vw, 36px);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(248, 250, 247, 0.6) 50%, rgba(241, 233, 223, 0.55)); }
 [data-theme="dark"] .auth-card { background: rgba(26, 34, 30, 0.82); }
-.auth-card.wide { max-width: 760px; }
 .auth-card h1 { font-size: clamp(1.4rem, 2vw, 1.7rem); line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; }
 /* signup: one glass panel; its sections are separated by thin rules instead of a card inside the card */
 .auth-card form.card { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
@@ -214,9 +213,8 @@ body, .bg-ambient-mesh, .auth-page, .pub {
 .auth-card .input, .auth-card .select, .auth-card .textarea { height: 42px; }
 .auth-card .textarea { height: auto; }
 .auth-card .btn-lg { height: 44px; }
-.auth-shell:has(.auth-card.wide) { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
 @media (max-width: 960px) {
-  .auth-shell, .auth-shell:has(.auth-card.wide) { grid-template-columns: minmax(0, 1fr); }
+  .auth-shell { grid-template-columns: minmax(0, 1fr); }
   .auth-main { min-height: 0; }
 }
 @media (max-width: 480px) { .auth-card { padding: 18px 16px; border-radius: 14px; } }
@@ -344,7 +342,6 @@ body, .bg-ambient-mesh, .auth-page, .pub {
 
 /* ---------- login / signup intro panel: about 20-25% larger ---------- */
 .auth-shell { max-width: 1440px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
-.auth-shell:has(.auth-card.wide) { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); }
 .auth-aside { padding: clamp(28px, 4vw, 56px); gap: clamp(16px, 1.6vw, 22px); }
 .auth-aside-brand { gap: 14px; }
 .auth-aside-brand .brand-mark { width: clamp(40px, 3.4vw, 46px); height: clamp(40px, 3.4vw, 46px); border-radius: 12px; }

@@ -159,17 +159,30 @@
       "invalid": "Incorrect email or password."
     },
     "register": {
-      "title": "Create your agent account",
-      "subtitle": "Create your account and start using your private workspace right away.",
-      "account": "Account",
-      "account_hint": "You will sign in with your mobile number or email.",
-      "profile_location": "Profile & location",
-      "profile_hint": "These details appear on your profile. You can update them later.",
-      "photo": "Profile photograph (optional)",
+      "title": "Create your account",
+      "subtitle": "Enter your details below to join Chaganti Real Estate.",
       "choose_photo": "Choose photo",
       "terms": "I accept the terms of use and privacy policy.",
-      "already": "Already registered? Sign in",
-      "submit": "Create account"
+      "submit": "Create Account",
+      "change_photo": "Change",
+      "ph": {
+        "full_name": "Enter your name",
+        "mobile": "10-digit mobile number",
+        "email": "Enter your email",
+        "district": "Your district",
+        "city": "City or mandal",
+        "agency_name": "Agency name",
+        "years_experience": "e.g. 5",
+        "alt_mobile": "Another number",
+        "office_address": "Office address",
+        "password": "Create a password",
+        "confirm_password": "Repeat password"
+      },
+      "remove_photo": "Remove",
+      "creating": "Creating your account…",
+      "created": "Your account has been created. Welcome to Chaganti Real Estate!",
+      "have_account": "Already have an account?",
+      "log_in": "Log in"
     },
     "forgot": {
       "title": "Reset password",
@@ -1580,15 +1593,15 @@
     "invalid": "Invalid value",
     "too_short": "Too few items",
     "check_fields": "Check the highlighted fields",
-    "full_name_required": "Full name is required",
-    "mobile_required": "Mobile number is required",
-    "email_required": "Email is required",
-    "password_required": "Password is required",
-    "confirm_password_required": "Confirm your password",
+    "full_name_required": "Please enter your full name.",
+    "mobile_required": "Please enter your mobile number.",
+    "email_required": "Please enter your email address.",
+    "password_required": "Please create a password.",
+    "confirm_password_required": "Please enter your password again.",
     "password_confirm_required": "Enter your password to confirm",
-    "state_required": "State is required",
-    "district_required": "District is required",
-    "city_required": "City or mandal is required",
+    "state_required": "Please select your state.",
+    "district_required": "Please enter your district.",
+    "city_required": "Please enter your city or mandal.",
     "title_required": "Title is required",
     "datetime_required": "Date and time are required",
     "select_record": "Select a record",
@@ -1601,14 +1614,14 @@
     "budget_range": "Must be at least the minimum budget",
     "area_range": "Must be at least the minimum area",
     "password_min": "Use at least 10 characters",
-    "invalid_mobile": "Enter a valid 10-digit Indian mobile number",
+    "invalid_mobile": "Please enter a valid 10-digit mobile number.",
     "invalid_email": "Enter a valid email address",
     "invalid_option": "Choose a valid option",
     "invalid_amount": "Enter a valid amount",
     "invalid_number": "Enter a valid number",
     "weak_password": "Password must include letters and numbers",
-    "passwords_mismatch": "Passwords do not match",
-    "terms_required": "You must accept the terms",
+    "passwords_mismatch": "Both passwords must be the same.",
+    "terms_required": "Please accept the terms to continue.",
     "category_required": "Select a property category",
     "invalid_map_url": "Must start with https://",
     "missing": "Required",
@@ -1751,7 +1764,8 @@
     "reset_text": "Reset text",
     "private_warning": "Customer contact details or private notes are included. Share carefully.",
     "pdf_footer": "Generated on {{date}} · Chaganti Real Estate",
-    "pdf_page": "Page {page} of {pages}"
+    "pdf_page": "Page {page} of {pages}",
+    "contact": "Contact"
   },
   "indian_states": {
     "andhra_pradesh": "Andhra Pradesh",
@@ -2264,18 +2278,35 @@
       }
     },
     "contact": {
-      "title": "Contact",
-      "text": "Have a question or want to join? Send us a message and we will get back to you.",
-      "response": "We reply to every message",
-      "agents": "Registered agents can also reach us from Help & Support",
-      "support": "Help with accounts and passwords",
       "name": "Your name",
       "message": "Message",
       "send": "Send Message",
       "sent": "Message sent",
       "thanks": "Thank you!",
       "thanks_text": "Your message has been received.",
-      "another": "Send another message"
+      "another": "Send another message",
+      "eyebrow": "GET IN TOUCH",
+      "headline": "Let's Connect.",
+      "lead": "Have questions or need assistance? We're here to help.",
+      "cards": {
+        "general": {
+          "title": "General Enquiries"
+        },
+        "agents": {
+          "title": "Agent Registration & Support"
+        },
+        "account": {
+          "title": "Account Assistance"
+        }
+      },
+      "form_title": "Send us a message",
+      "form_text": "We'd love to hear from you.",
+      "name_ph": "Enter your full name",
+      "mobile_ph": "Enter mobile number",
+      "message_ph": "How can we help you?",
+      "sending": "Sending…",
+      "failed": "Your message could not be sent. Please check your connection and try again.",
+      "privacy": "Your details are seen only by our administrator and used only to reply to you."
     },
     "footer": {
       "rights": "All rights reserved."

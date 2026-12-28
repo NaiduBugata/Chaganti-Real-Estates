@@ -32,8 +32,8 @@ function describe(d) {
   d.specs.forEach((s) => { if (s.key !== 'negotiable') lines.push(`• ${s.label}: ${s.value}`) })
   if (d.approval_status) lines.push(`• ${d.labels.approval}: ${d.approval_status}`)
   if (d.highlights) lines.push('', d.highlights)
-  const contact = [d.agent_name, d.phone && `📞 ${d.phone}`, d.whatsapp && d.whatsapp !== d.phone && `WhatsApp ${d.whatsapp}`].filter(Boolean)
-  if (contact.length) lines.push('', `${d.labels.agent}: ${contact.join(' · ')}`)
+  const contact = [d.agent_name, d.phone && `📞 ${d.labels.call}: ${d.phone}`, d.whatsapp && d.whatsapp !== d.phone && `${d.labels.whatsapp}: ${d.whatsapp}`].filter(Boolean)
+  if (contact.length) lines.push('', ...contact)
   lines.push(d.company_name)
   return lines.join('\n')
 }

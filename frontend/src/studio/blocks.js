@@ -211,8 +211,8 @@ export function specs(ctx, d, b, style, t, { cols = 2, light = true, max = 8 } =
 /* ---------- agent footer ---------- */
 function contactRows(d) {
   const out = []
-  if (d.phone) out.push({ icon: 'phone', text: d.phone })
-  if (d.whatsapp && d.whatsapp !== d.phone) out.push({ icon: 'whatsapp', text: d.whatsapp })
+  if (d.phone) out.push({ icon: 'phone', text: `${d.labels.call}: ${d.phone}` })
+  if (d.whatsapp && d.whatsapp !== d.phone) out.push({ icon: 'whatsapp', text: `${d.labels.whatsapp}: ${d.whatsapp}` })
   return out
 }
 function cta(ctx, d, x, y, w, h, { fill, ink }) {

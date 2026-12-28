@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { BellRing, Building2, CalendarClock, CheckCircle2, FileStack, Languages, LayoutDashboard, LockKeyhole, MessageSquareText, Send, Share2, Smartphone, Store, Users } from '../../components/ui/icons'
+import { useEffect, useRef, useState } from 'react'
+import { AlertCircle, Building2, CalendarClock, CheckCircle2, FileStack, KeyRound, Languages, LayoutDashboard, LockKeyhole, MessageSquareText, Send, Share2, Store, UserPlus, Users } from '../../components/ui/icons'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -19,22 +19,62 @@ function ContactForm() {
   const { t } = useTranslation()
   const toast = useToast()
   const [sent, setSent] = useState(false)
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm()
+  const [failed, setFailed] = useState(false)
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({ mode: 'onTouched' })
+  const inFlight = useRef(false) // blocks a second submit before React re-renders the disabled button
   const submit = async (v) => {
-    try { await api.post('/public/contact', v); reset(); setSent(true); toast.success(t('public.contact.sent')) } catch (e) { toast.error(e) }
+    if (inFlight.current) return
+    inFlight.current = true
+    setFailed(false)
+    try { await api.post('/public/contact', v); reset(); setSent(true); toast.success(t('public.contact.sent')) } catch (e) { setFailed(true); toast.error(e) } finally { inFlight.current = false }
   }
-  if (sent) return <div className="card card-pad stack" style={{ alignItems: 'center', textAlign: 'center' }}><CheckCircle2 size={36} color="var(--primary)" /><h3>{t('public.contact.thanks')}</h3><p className="muted small">{t('public.contact.thanks_text')}</p><button className="btn btn-secondary btn-sm" onClick={() => setSent(false)}>{t('public.contact.another')}</button></div>
   return (
-    <form className="card card-pad stack" onSubmit={handleSubmit(submit)} noValidate>
-      <FormInput label={t('public.contact.name')} required error={errors.name?.message} {...register('name', { required: t('validation.required'), minLength: { value: 2, message: t('validation.string_too_short', { min_length: 2 }) } })} />
-      <FormInput label={t('fields.mobile')} required inputMode="tel" error={errors.phone?.message} {...register('phone', { required: t('validation.mobile_required'), pattern: { value: /^[0-9+\- ]{7,16}$/, message: t('validation.invalid_mobile') } })} />
-      <div className="field">
-        <label className="label" htmlFor="contact-msg">{t('public.contact.message')}<span className="req">*</span></label>
-        <textarea id="contact-msg" className={`textarea ${errors.message ? 'invalid' : ''}`} rows={4} {...register('message', { required: t('validation.required'), minLength: { value: 5, message: t('validation.string_too_short', { min_length: 2 }) } })} />
-        {errors.message && <div className="field-error">{errors.message.message}</div>}
-      </div>
-      <button className="btn btn-primary" disabled={isSubmitting}>{isSubmitting ? <span className="spinner" /> : <Send />} {t('public.contact.send')}</button>
-    </form>
+    <div className="ct-form-panel">
+      <h3 className="ct-form-title">{t('public.contact.form_title')}</h3>
+      <p className="ct-form-text">{t('public.contact.form_text')}</p>
+      {sent ? (
+        <div className="ct-done" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <h4>{t('public.contact.thanks')}</h4>
+          <p>{t('public.contact.thanks_text')}</p>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSent(false)}>{t('public.contact.another')}</button>
+        </div>
+      ) : (
+        <form className="ct-form" onSubmit={handleSubmit(submit)} noValidate aria-busy={isSubmitting}>
+          <div className="ct-row">
+            <FormInput label={t('public.contact.name')} required autoComplete="name" placeholder={t('public.contact.name_ph')} error={errors.name?.message}
+              {...register('name', { required: t('validation.required'), minLength: { value: 2, message: t('validation.string_too_short', { min_length: 2 }) } })} />
+            <FormInput label={t('fields.mobile')} required inputMode="tel" autoComplete="tel" placeholder={t('public.contact.mobile_ph')} error={errors.phone?.message}
+              {...register('phone', { required: t('validation.mobile_required'), pattern: { value: /^[0-9+\- ]{7,16}$/, message: t('validation.invalid_mobile') } })} />
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="contact-msg">{t('public.contact.message')}<span className="req">*</span></label>
+            <textarea id="contact-msg" className={`textarea ${errors.message ? 'invalid' : ''}`} rows={4} placeholder={t('public.contact.message_ph')} aria-invalid={!!errors.message}
+              {...register('message', { required: t('validation.required'), minLength: { value: 5, message: t('validation.string_too_short', { min_length: 5 }) } })} />
+            {errors.message && <span className="field-error">{errors.message.message}</span>}
+          </div>
+          {failed && <div className="ct-alert" role="alert"><AlertCircle aria-hidden="true" /> {t('public.contact.failed')}</div>}
+          <button type="submit" className="ct-submit" disabled={isSubmitting}>
+            {isSubmitting ? <span className="spinner" /> : <Send aria-hidden="true" />} {isSubmitting ? t('public.contact.sending') : t('public.contact.send')}
+          </button>
+          <p className="ct-privacy"><LockKeyhole aria-hidden="true" /> {t('public.contact.privacy')}</p>
+        </form>
+      )}
+    </div>
+  )
+}
+
+/** Low-opacity geometric detailing at the foot of the information panel (decorative). */
+function ContactPattern() {
+  return (
+    <svg className="ct-pattern" viewBox="0 0 360 64" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1">
+        <path d="M0 63.5h360" />
+        <path d="M0 63L40 23l40 40M60 63L100 23l40 40M120 63L160 23l40 40" />
+        <path d="M216 63V31h28v32M252 63V15h36v48M296 63V39h24v24" />
+        <path d="M228 40h4M228 50h4M264 26h12M264 38h12M264 50h12M304 48h8" />
+      </g>
+    </svg>
   )
 }
 
@@ -62,15 +102,18 @@ export function AboutSection() {
 
 export function ContactSection() {
   const { t } = useTranslation()
+  const rows = [['general', MessageSquareText], ['agents', UserPlus], ['account', KeyRound]]
   return (
-      <section id="contact" className="pub-section">
-        <div className="pub-wrap pub-contact">
-          <div className="stack">
-            <h2>{t('public.contact.title')}</h2>
-            <p>{t('public.contact.text')}</p>
-            <div className="pub-contact-item"><MessageSquareText /><span>{t('public.contact.response')}</span></div>
-            <div className="pub-contact-item"><Smartphone /><span>{t('public.contact.agents')}</span></div>
-            <div className="pub-contact-item"><BellRing /><span>{t('public.contact.support')}</span></div>
+      <section id="contact" className="pub-section ct">
+        <div className="ct-shell">
+          <div className="ct-info">
+            <span className="ct-eyebrow">{t('public.contact.eyebrow')}</span>
+            <h2 className="ct-title">{t('public.contact.headline')}</h2>
+            <p className="ct-lead">{t('public.contact.lead')}</p>
+            <ul className="ct-rows">
+              {rows.map(([k, Icon]) => <li key={k}><Icon aria-hidden="true" /><span>{t(`public.contact.cards.${k}.title`)}</span></li>)}
+            </ul>
+            <ContactPattern />
           </div>
           <ContactForm />
         </div>
@@ -78,8 +121,29 @@ export function ContactSection() {
   )
 }
 
+/**
+ * The Home page always shows the light design. The saved theme preference is left untouched and is put back
+ * when the visitor leaves Home, so dashboards keep their own light/dark choice.
+ */
+function useLightPage() {
+  useEffect(() => {
+    const root = document.documentElement
+    const force = () => { if (root.getAttribute('data-theme') !== 'light') { root.setAttribute('data-theme', 'light'); root.style.colorScheme = 'light' } }
+    force()
+    const mo = new MutationObserver(force)
+    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => {
+      mo.disconnect()
+      let saved = 'light'
+      try { saved = localStorage.getItem('cre-theme') === 'dark' ? 'dark' : 'light' } catch { /* private mode */ }
+      root.setAttribute('data-theme', saved); root.style.colorScheme = saved
+    }
+  }, [])
+}
+
 export default function Home() {
   const { t } = useTranslation()
+  useLightPage()
   const { user } = useAuth()
   return (
     <PublicPage>
