@@ -8,7 +8,7 @@ export const CATEGORY_ICON = { open_plot: LandPlot, agricultural_land: Sprout, a
 export const DIMS = ['dim_east', 'dim_west', 'dim_north', 'dim_south']
 
 // sq ft per unit: 1 acre = 100 cents = 4,840 sq yd = 43,560 sq ft; 1 cent = 48.4 sq yd; 1 sq yd = 9 sq ft
-export const SQFT = { acre: 43560, cent: 435.6, sq_yard: 9, sq_ft: 1, sq_m: 10.76391041671 }
+export { SQFT } from '../utils/measure'
 
 const n = (v) => { const x = parseFloat(v); return Number.isFinite(x) ? x : null }
 

@@ -6,7 +6,7 @@ Dimension-based areas are estimates: four sides cannot give the exact area of an
 """
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-SQFT_PER = {"acre": Decimal("43560"), "cent": Decimal("435.6"), "sq_yard": Decimal("9"), "sq_ft": Decimal("1"), "sq_m": Decimal("10.76391041671")}
+from app.utils.common import SQFT_PER_UNIT as SQFT_PER  # one unit table for the whole backend
 SQM_PER_ACRE = Decimal("4046.8564224")
 TWO = Decimal("0.01")
 

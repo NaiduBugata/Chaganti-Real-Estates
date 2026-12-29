@@ -18,6 +18,8 @@ import { CATEGORIES, CATEGORY_ICON, DIMS, REQUIRED, ROAD_FACING_REQUIRED } from 
 import DirectionPicker, { directionOptions } from '../../components/forms/DirectionPicker'
 import CalcValues from '../../components/property/CalcValues'
 import { convert, floorList, propertyCalc } from '../../utils/calc'
+import { AREA_UNITS, LENGTH_UNITS, convertArea, convertLength, roundInput } from '../../utils/measure'
+import AreaCalculator from '../../components/common/AreaCalculator'
 import { useMeta } from '../../context/MetaContext'
 import { useToast } from '../../context/ToastContext'
 import { api, upload } from '../../services/api'
@@ -98,6 +100,10 @@ export default function PropertyForm({ withSeller = false }) {
   const [loadError, setLoadError] = useState(null)
   const [error, setError] = useState('')
   const [ref, setRef] = useState(null)
+  // Sides are typed in dimUnit and stored in feet; an open plot's known total area is typed in areaUnit and stored in sq yd
+  const [dimUnit, setDimUnit] = useState('ft')
+  const [areaUnit, setAreaUnit] = useState('sq_yard')
+  const [calcOpen, setCalcOpen] = useState(false)
   const { register, handleSubmit, reset, watch, setValue, setError: setFieldError, clearErrors, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { seller_id: fixedSeller || params.get('seller') || '', seller: { status: 'new' }, category: params.get('category') || '', price_mode: 'per_unit', status: 'available',
       negotiable: true, state: 'Andhra Pradesh', area_basis: 'estimated', details: {}, road_facings: [], new_seller: { full_name: '', mobile: '' } },
@@ -116,6 +122,10 @@ export default function PropertyForm({ withSeller = false }) {
         setDealLocked(!!p.deal_id)
         setHadSeller(!!p.seller_id)
         const det = { ...(p.details || {}) }
+        const du = LENGTH_UNITS.includes(det.dim_unit) ? det.dim_unit : 'ft'
+        if (du !== 'ft') for (const k of DIMS) if (det[k] != null && det[k] !== '') det[k] = roundInput(convertLength(det[k], 'ft', du))
+        delete det.dim_unit
+        setDimUnit(du)
         if (p.category === 'agricultural_land' && det.acres == null && det.cents == null && p.total_area) {
           // older records: express the saved land area as acres + cents
           const acres = convert(p.total_area, p.area_unit || 'acre', 'acre') || 0
@@ -130,7 +140,11 @@ export default function PropertyForm({ withSeller = false }) {
   }, [id, reset, fixedSeller, withSeller])
 
   // Live calculations from the shared utility (the backend recomputes the same values on save)
-  const c = cat ? propertyCalc(cat, v) : {}
+  const toFt = (x) => (String(x ?? '').trim() === '' ? x : dimUnit === 'ft' ? x : roundInput(convertLength(x, dimUnit, 'ft'), 6))
+  const dFt = { ...d, ...Object.fromEntries(DIMS.filter((k) => k in d).map((k) => [k, toFt(d[k])])) }
+  const plotTotal = cat === 'open_plot' && areaUnit !== 'sq_yard' && String(v.total_area ?? '').trim() !== '' ? roundInput(convertArea(v.total_area, areaUnit, 'sq_yard'), 6) : v.total_area
+  const vCalc = { ...v, details: dFt, total_area: plotTotal }
+  const c = cat ? propertyCalc(cat, vCalc) : {}
   const plotArea = cat === 'open_plot' ? c.area_sq_yards ?? null : null
   const floorSum = cat === 'commercial_building' ? floorList(d.floor_areas).reduce((x, y) => x + y, 0) : 0
   const agriAcres = cat === 'agricultural_land' ? c.total_acres ?? null : null
@@ -187,7 +201,9 @@ export default function PropertyForm({ withSeller = false }) {
     for (const k of BASE) body[k] = typeof v[k] === 'string' ? v[k].trim() || null : v[k] ?? null
     body.negotiable = !!v.negotiable
     body.is_draft = draft
-    body.details = Object.fromEntries(Object.entries(d).filter(([k, x]) => x !== '' && x != null && k !== 'estimated_area_sq_yards'))
+    body.details = Object.fromEntries(Object.entries(dFt).filter(([k, x]) => x !== '' && x != null && k !== 'estimated_area_sq_yards' && k !== 'dim_unit'))
+    if (dimUnit !== 'ft' && DIMS.some((k) => body.details[k] != null)) body.details.dim_unit = dimUnit
+    if (cat === 'open_plot' && body.total_area) body.total_area = plotTotal || null
     body.road_facings = cat === 'apartment' ? [] : (v.road_facings || [])
     body.facing = null
     if (cat === 'agricultural_land' && agriAcres) { body.total_area = String(Math.round(agriAcres * 10000) / 10000); body.area_unit = 'acre' }
@@ -223,7 +239,33 @@ export default function PropertyForm({ withSeller = false }) {
   if (loading) return <PageLoader />
   if (loadError) return <ErrorState error={loadError} />
   const err = (k) => k.split('.').reduce((o, p) => o?.[p], errors)?.message
-  const dim = (k, req = false) => <FormInput key={k} label={t(`propertyFields.${k}`)} required={req} type="number" step="any" min="0" inputMode="decimal" error={err(`details.${k}`)} {...register(`details.${k}`)} />
+  const dim = (k, req = false) => <FormInput key={k} label={t(`areaCalc.${k.slice(4)}`)} required={req} type="number" step="any" min="0" inputMode="decimal" suffix={t(`units.length_short.${dimUnit}`)} error={err(`details.${k}`)}
+    {...register(`details.${k}`, { validate: (x) => String(x ?? '').trim() === '' || Number(x) > 0 || t('areaCalc.invalid') })} />
+  const changeDimUnit = (next) => {
+    // keep each side's physical length: 30 ft becomes 10 yd, not 30 yd
+    for (const k of DIMS) { const x = d[k]; if (String(x ?? '').trim() !== '' && convertLength(x, dimUnit, next) != null) setValue(`details.${k}`, roundInput(convertLength(x, dimUnit, next))) }
+    setDimUnit(next)
+  }
+  const changeAreaUnit = (next) => {
+    if (String(v.total_area ?? '').trim() !== '' && convertArea(v.total_area, areaUnit, next) != null) setValue('total_area', roundInput(convertArea(v.total_area, areaUnit, next)))
+    setAreaUnit(next)
+  }
+  const applyCalc = (r) => {
+    // fills the sides (and the land area for agricultural land) without touching any other field; nothing is saved
+    DIMS.forEach((k) => setValue(`details.${k}`, r[k.slice(4)], { shouldDirty: true }))
+    setDimUnit(r.unit)
+    if (cat === 'open_plot') setValue('area_basis', 'estimated')
+    if (cat === 'agricultural_land') { const acres = r.sqft / 43560; setValue('details.acres', String(Math.floor(acres))); setValue('details.cents', roundInput((acres - Math.floor(acres)) * 100)) }
+    clearErrors(); toast.success(t('areaCalc.used'))
+  }
+  const dimsHead = (
+    <div className="span-all dims-head">
+      <div className="segmented" role="radiogroup" aria-label={t('areaCalc.side_unit')}>
+        {LENGTH_UNITS.map((u) => <button key={u} type="button" role="radio" aria-checked={dimUnit === u} className={dimUnit === u ? 'active' : ''} onClick={() => dimUnit !== u && changeDimUnit(u)}>{t(`units.length.${u}`)}</button>)}
+      </div>
+      <button type="button" className="btn btn-secondary btn-sm calc-link" onClick={() => setCalcOpen(true)} title={t('areaCalc.open')}><Calculator /> {t('areaCalc.open')}</button>
+    </div>
+  )
   const text = (k, req, extra = {}) => <FormInput key={k} label={t(`propertyFields.${k}`)} required={req} maxLength={300} error={err(`details.${k}`)} {...extra} {...register(`details.${k}`)} />
   const numF = (k, extra = {}) => <FormInput key={k} label={t(`propertyFields.${k}`)} type="number" step="any" min="0" inputMode="decimal" error={err(`details.${k}`)} {...extra} {...register(`details.${k}`)} />
   const roadFacing = <DirectionPicker label={t('fields.road_facing')} required className="span-all" value={v.road_facings} error={err('road_facings')}
@@ -341,15 +383,17 @@ export default function PropertyForm({ withSeller = false }) {
           <h3><span className="sec-badge">C</span><Ruler />{t('sellers.section_measure')}</h3>
           <div className="form-grid">
             {cat === 'open_plot' && <>
-              {DIMS.map((k) => dim(k, v.area_basis !== 'verified'))}
-              {dimsNote}
-              <div className="field">
-                <Checkbox label={t('properties.verified_override')} checked={v.area_basis === 'verified'} onChange={(e) => setValue('area_basis', e.target.checked ? 'verified' : 'estimated')} />
-                {v.area_basis === 'verified' && <FormInput label={t('properties.verified_area')} type="number" step="any" min="0" inputMode="decimal" suffix={unitShort('sq_yard')} error={err('total_area')} {...register('total_area')} />}
-              </div>
+              <div className="field span-all"><span className="label">{t('areaCalc.method')}</span>
+                {seg('area_basis', [['estimated', t('areaCalc.by_dims')], ['verified', t('areaCalc.by_area')]])}</div>
+              {v.area_basis !== 'verified' ? <>{dimsHead}{DIMS.map((k) => dim(k, true))}{dimsNote}</> : <>
+                <FormInput label={t('areaCalc.total_area')} required type="number" step="any" min="0" inputMode="decimal" error={err('total_area')}
+                  {...register('total_area', { validate: (x) => v.area_basis !== 'verified' || Number(x) > 0 || t('areaCalc.invalid') })} />
+                <div className="field"><label className="label" htmlFor="plot-area-unit">{t('areaCalc.area_unit')}</label>
+                  <select id="plot-area-unit" className="input" value={areaUnit} onChange={(e) => changeAreaUnit(e.target.value)}>{AREA_UNITS.map((u) => <option key={u} value={u}>{t(`enums.area_units.${u}`)}</option>)}</select></div>
+              </>}
               {money('price_per_unit', t('properties.price_per_sq_yard'), true)}
               {!plotArea && <p className="xs muted span-all" style={{ margin: 0 }}>{t('properties.enter_dims')}</p>}
-              <CalcValues category="open_plot" calc={c} />
+              <CalcValues category="open_plot" calc={c} skip={v.area_basis === 'verified' ? ['avg_length_ft', 'avg_width_ft', 'est_area_sqft', 'est_area_sq_yards', 'est_area_cents'] : []} />
               {roadFacing}
             </>}
             {cat === 'agricultural_land' && <>
@@ -363,6 +407,7 @@ export default function PropertyForm({ withSeller = false }) {
               </>}
               <CalcValues category="agricultural_land" calc={c} skip={v.price_mode === 'total' ? ['total_price'] : []} />
               <h4 className="sub-title span-all" style={{ margin: '4px 0 0' }}>{t('calc.dims_optional')}</h4>
+              {dimsHead}
               {DIMS.map((k) => dim(k))}
               {roadFacing}
             </>}
@@ -382,6 +427,7 @@ export default function PropertyForm({ withSeller = false }) {
               <TextArea label={t('propertyFields.negotiation_notes')} className="span-all" rows={2} maxLength={2000} {...register('details.negotiation_notes')} />
             </>}
             {cat === 'commercial_building' && <>
+              {dimsHead}
               {DIMS.map((k) => dim(k))}
               {dimsNote}
               <FloorAreas count={d.floors} value={d.floor_areas} onChange={(x) => setValue('details.floor_areas', x)} t={t} />
@@ -396,6 +442,7 @@ export default function PropertyForm({ withSeller = false }) {
               {roadFacing}
             </>}
             {cat === 'house_villa' && <>
+              {dimsHead}
               {DIMS.map((k) => dim(k, !(parseFloat(d.built_up_sft) > 0)))}
               {dimsNote}
               {numF('built_up_sft')}
@@ -434,6 +481,8 @@ export default function PropertyForm({ withSeller = false }) {
           <button className="btn btn-primary" disabled={isSubmitting || !cat}>{isSubmitting ? <span className="spinner" /> : <Save />} {withSeller ? t('sellers.save_with_property') : t('properties.save')}</button>
         </div>
       </form>
+      <AreaCalculator open={calcOpen} onClose={() => setCalcOpen(false)} onUse={applyCalc}
+        initial={{ east: d.dim_east ?? '', west: d.dim_west ?? '', north: d.dim_north ?? '', south: d.dim_south ?? '', unit: dimUnit }} />
     </div>
   )
 }

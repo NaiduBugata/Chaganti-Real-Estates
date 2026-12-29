@@ -1672,7 +1672,19 @@
       "cent": "cents",
       "sq_yard": "sq yd",
       "sq_ft": "sq ft",
-      "sq_m": "sq m"
+      "sq_m": "sq m",
+      "gunta": "guntas",
+      "hectare": "ha"
+    },
+    "length": {
+      "ft": "Feet (ft)",
+      "yd": "Yards (yd)",
+      "m": "Metres (m)"
+    },
+    "length_short": {
+      "ft": "ft",
+      "yd": "yd",
+      "m": "m"
     }
   },
   "share": {
@@ -1881,7 +1893,9 @@
       "cent": "Cents",
       "sq_yard": "Sq. Yards",
       "sq_ft": "Sq. Feet",
-      "sq_m": "Sq. Metres"
+      "sq_m": "Sq. Metres",
+      "gunta": "Guntas",
+      "hectare": "Hectares"
     },
     "ownership_types": {
       "freehold": "Freehold",
@@ -1994,7 +2008,8 @@
     "rental_period": "Rental Period",
     "house_name": "House / Villa Name",
     "door_number": "Door Number",
-    "estimated_area_sq_yards": "Estimated Area (sq yd)"
+    "estimated_area_sq_yards": "Estimated Area (sq yd)",
+    "dim_unit": "Dimension Unit"
   },
   "propertyOptions": {
     "1_bhk": "1 BHK",
@@ -2053,7 +2068,10 @@
     "new": "New",
     "old": "Old",
     "monthly": "Monthly",
-    "yearly": "Yearly"
+    "yearly": "Yearly",
+    "ft": "Feet",
+    "yd": "Yards",
+    "m": "Metres"
   },
   "ads": {
     "button": "WhatsApp Ad",
@@ -2750,5 +2768,37 @@
       "immediate": "Immediate Sale",
       "scheduled": "Scheduled Sale"
     }
+  },
+  "areaCalc": {
+    "title": "Area Calculator",
+    "open": "Area Calculator",
+    "sides": "Plot sides",
+    "side_unit": "Side unit",
+    "east": "East",
+    "west": "West",
+    "north": "North",
+    "south": "South",
+    "show_in": "Show area in",
+    "area": "Area",
+    "estimated": "Estimated Area",
+    "rect_note": "Opposite sides are equal, so this assumes square corners.",
+    "est_note": "Sides are unequal: average length × average width. Not a surveyed area.",
+    "enter_all": "Enter all four sides to see the area.",
+    "invalid": "Enter a number greater than 0.",
+    "also": "Same area in",
+    "reset": "Reset",
+    "copy": "Copy",
+    "copied": "Calculation copied",
+    "copy_failed": "Could not copy",
+    "use": "Use Calculated Area",
+    "used": "Area added to the form",
+    "not_to_scale": "Not to scale",
+    "method": "How do you know the size?",
+    "by_dims": "Enter plot dimensions",
+    "by_area": "Enter total area",
+    "total_area": "Total area",
+    "area_unit": "Area unit",
+    "length": "Length",
+    "width": "Width"
   }
 }

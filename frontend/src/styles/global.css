@@ -1045,3 +1045,41 @@ html { scroll-padding-top: calc(var(--nav-h) + 12px); }
 .pd-call { flex: 0 0 auto; }
 .pd-call .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: #36745F; color: #FFFFFF; }
 .pd-call .icon-btn:hover:not(:disabled) { background: #2E6553; }
+
+/* ---------- Area Calculator (shared modal: header tool and property form) ---------- */
+.modal.acalc-modal { max-width: 540px; }
+.modal.acalc-modal .modal-body { padding: 16px 20px; }
+.modal.acalc-modal .modal-footer { flex-wrap: wrap; gap: 8px; }
+.acalc { display: flex; flex-direction: column; gap: 12px; }
+.acalc-units { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.acalc-units .label { margin: 0; }
+.acalc-units .segmented button { padding-inline: 12px; }
+.acalc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.acalc-grid .field { margin: 0; gap: 4px; min-width: 0; }
+.acalc-grid .input-group .input { min-width: 0; }
+.acalc-err { margin: -4px 0 0; font-size: .8rem; color: var(--danger, #B3261E); }
+.acalc-sketch { width: 100%; max-height: 190px; display: block; }
+.acalc-plot { fill: rgba(54, 116, 95, 0.12); stroke: #36745F; stroke-width: 2.5; }
+.acalc-side { font: 600 11.5px/1 var(--font-sans, system-ui); fill: #174C3C; }
+.acalc-nts { font: italic 500 11px/1 var(--font-sans, system-ui); fill: #4b5b55; }
+.acalc-compass path { fill: #36745F; } .acalc-compass text { font: 700 10px/1 var(--font-sans, system-ui); fill: #174C3C; }
+.acalc-result { padding: 12px 14px; border-radius: 12px; background: rgba(54, 116, 95, 0.08); border: 1px solid rgba(54, 116, 95, 0.18); }
+.acalc-res-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.acalc-res-label { font-size: .82rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.acalc-out { width: auto; min-width: 0; max-width: 55%; height: 32px; padding-block: 0; font-size: .85rem; }
+.acalc-big { margin-top: 4px; font-size: 1.85rem; line-height: 1.15; font-weight: 750; color: #174C3C; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.acalc-big span { font-size: 1rem; font-weight: 600; color: #36745F; }
+.acalc-note { margin: 4px 0 0; font-size: .8rem; color: var(--text-secondary); }
+.acalc-conv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; margin-top: 10px; font-size: .84rem; color: var(--text-secondary); }
+.acalc-conv b { color: var(--text-primary); font-weight: 650; }
+.calc-link { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 560px) {
+  .acalc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acalc-conv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acalc-sketch { max-height: 150px; }
+}
+.dims-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dims-head .segmented button { padding-inline: 12px; }
+/* inputs with only a unit suffix (no leading icon): normal left padding, room for the unit on the right */
+.input-group:not(:has(> .ms)):not(:has(> svg)):has(> .suffix) .input { padding-left: 12px; padding-right: 40px; }
+.input-group .suffix { color: var(--text-secondary); font-size: .85rem; padding-right: 6px; pointer-events: none; }

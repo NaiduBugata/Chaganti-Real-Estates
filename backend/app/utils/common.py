@@ -95,7 +95,11 @@ SQFT_PER_UNIT = {
     "sq_yard": Decimal("9"),        # 1 cent = 48.4 sq yd
     "sq_ft": Decimal("1"),
     "sq_m": Decimal("10.76391041671"),
+    "gunta": Decimal("1089"),       # 1 acre = 40 guntas
+    "hectare": Decimal("107639.1041671"),  # 10,000 sq m
 }
+# linear units for plot sides: feet per unit (sides are stored in feet)
+FT_PER_LENGTH_UNIT = {"ft": Decimal("1"), "yd": Decimal("3"), "m": Decimal("3.280839895013123")}
 
 
 def parse_decimal(value, field: str = "value") -> Decimal | None:

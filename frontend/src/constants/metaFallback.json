@@ -35,7 +35,9 @@
   "cent": "Cents",
   "sq_yard": "Sq. Yards",
   "sq_ft": "Sq. Feet",
-  "sq_m": "Sq. Metres"
+  "sq_m": "Sq. Metres",
+  "gunta": "Guntas",
+  "hectare": "Hectares"
  },
  "facings": {
   "east": "East",

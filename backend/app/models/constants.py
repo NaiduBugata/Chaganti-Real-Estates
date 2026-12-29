@@ -32,7 +32,7 @@ DEAL_REMINDER_STAGES = {"week": 7 * 24 * 60, "day": 24 * 60, "at_time": 0}  # mi
 SELLER_STATUSES = {"new": "New", "active": "Active", "negotiating": "Negotiating", "deal_closed": "Deal Closed", "inactive": "Inactive"}
 BUYER_STATUSES = {"new": "New", "active": "Active", "contacted": "Contacted", "property_suggested": "Property Suggested",
                   "site_visit_scheduled": "Site Visit Scheduled", "under_negotiation": "Under Negotiation", "purchased": "Purchased", "inactive": "Inactive"}
-AREA_UNITS = {"acre": "Acres", "cent": "Cents", "sq_yard": "Sq. Yards", "sq_ft": "Sq. Feet", "sq_m": "Sq. Metres"}
+AREA_UNITS = {"acre": "Acres", "cent": "Cents", "sq_yard": "Sq. Yards", "sq_ft": "Sq. Feet", "sq_m": "Sq. Metres", "gunta": "Guntas", "hectare": "Hectares"}
 FACINGS = {"east": "East", "west": "West", "north": "North", "south": "South", "north_east": "North-East", "north_west": "North-West",
            "south_east": "South-East", "south_west": "South-West", "not_specified": "Not Specified", "any": "Any Facing"}
 # The eight compass directions (stable ids). "not_specified" is for properties, "any" for buyer preferences.
@@ -73,7 +73,9 @@ def option_id(label: str) -> str:
 _F = lambda label, typ="text", options=None, **kw: {"label": label, "type": typ, **({"options": [option_id(o) for o in options]} if options else {}), **kw}  # noqa: E731
 
 _DIMS = {"dim_east": _F("East (ft)", "number"), "dim_west": _F("West (ft)", "number"),
-         "dim_north": _F("North (ft)", "number"), "dim_south": _F("South (ft)", "number")}
+         "dim_north": _F("North (ft)", "number"), "dim_south": _F("South (ft)", "number"),
+         # optional: the unit the agent typed the sides in; the four sides are always stored in feet
+         "dim_unit": _F("Dimension Unit", "select", ["ft", "yd", "m"])}
 
 PROPERTY_FIELDS = {
     "open_plot": {"venture_name": _F("Venture Name"), "plot_number": _F("Plot Number"), **_DIMS},

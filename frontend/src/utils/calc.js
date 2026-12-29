@@ -4,8 +4,8 @@
  * Infinity give null, so the UI leaves the field empty.
  * Dimension-based areas are estimates: four sides do not give the exact area of an irregular plot.
  */
-export const SQFT = { acre: 43560, cent: 435.6, sq_yard: 9, sq_ft: 1, sq_m: 10.76391041671 }
-export const AREA_UNITS = ['acre', 'cent', 'sq_yard', 'sq_ft', 'sq_m']
+import { SQFT, AREA_UNITS } from './measure'
+export { SQFT, AREA_UNITS } // one unit table: utils/measure.js
 export const SQM_PER_ACRE = 4046.8564224
 
 /** A non-negative finite number, or null. */

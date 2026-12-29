@@ -340,3 +340,11 @@
 [data-theme="dark"] .pd-avatar { background: rgba(154, 212, 188, 0.14); }
 [data-theme="dark"] .pd-contact { border-top-color: rgba(242, 245, 243, 0.12); }
 [data-theme="dark"] .pd-call .icon-btn { background: #39745D; color: #FFFFFF; }
+
+/* ---------- Area Calculator ---------- */
+[data-theme="dark"] .acalc-plot { fill: rgba(154, 212, 188, 0.12); stroke: #9AD4BC; }
+[data-theme="dark"] .acalc-side, [data-theme="dark"] .acalc-compass text { fill: #E6EFEA; }
+[data-theme="dark"] .acalc-nts { fill: #A9BAB2; }
+[data-theme="dark"] .acalc-compass path { fill: #9AD4BC; }
+[data-theme="dark"] .acalc-result { background: rgba(154, 212, 188, 0.08); border-color: rgba(154, 212, 188, 0.2); }
+[data-theme="dark"] .acalc-big { color: #F2F5F3; } [data-theme="dark"] .acalc-big span { color: #9AD4BC; }
