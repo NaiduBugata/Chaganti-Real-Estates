@@ -85,6 +85,8 @@ async def register_agent(data, request: Request, response: Response) -> dict:
     await rate_limit.check(f"register:{ip}", 10, 3600)
     db = auth_db()
     email = data.email.lower()
+    from app.services.account_deletion import finish_pending_deletion
+    await finish_pending_deletion({"$or": [{"email": email}, {"mobile": data.mobile}]})
     if await db.users.find_one({"$or": [{"email": email}, {"mobile": data.mobile}]}, {"_id": 1}):
         raise conflict("An account with this email or mobile number already exists", "ACCOUNT_EXISTS")
     now = utcnow()
@@ -137,6 +139,10 @@ async def login(identifier: str, password: str, role: str, request: Request, res
     await rate_limit.check(key, 8, 900)
     user = await auth_db().users.find_one({**_find_identifier(identifier), "role": role})
     ok = verify_password(user.get("password_hash") if user else None, password)
+    if user and user.get("status") == "deleting":  # finish an interrupted deletion; the account no longer exists
+        from app.services.account_deletion import purge_agent
+        await purge_agent(user)
+        user = None
     if not user or not ok or user.get("disabled"):
         raise AppError(401, "INVALID_CREDENTIALS", "Invalid credentials")
     if user.get("status") == "suspended":
@@ -149,10 +155,41 @@ async def login(identifier: str, password: str, role: str, request: Request, res
     return user
 
 
-async def change_password(ctx, current: str, new: str) -> None:
-    if not verify_password(ctx.user.get("password_hash"), current):
+RECENT_AUTH_SECONDS = 10 * 60
+
+
+def has_recent_auth(session: dict | None) -> bool:
+    """True when this session signed in, or re-confirmed the password, within the last 10 minutes."""
+    times = [t for t in ((session or {}).get("created_at"), (session or {}).get("reauth_at")) if t]
+    return bool(times) and utcnow() - max(times) <= timedelta(seconds=RECENT_AUTH_SECONDS)
+
+
+def require_recent_auth(ctx) -> None:
+    if not has_recent_auth(ctx.session):
+        raise AppError(403, "REAUTH_REQUIRED", "Please confirm your current password to continue.")
+
+
+async def reauthenticate(ctx, password: str, request: Request) -> None:
+    """Re-confirm the password for this session only. Rate limited per account and per IP."""
+    await rate_limit.check(f"reauth:{ctx.user_id}", 5, 900)
+    await rate_limit.check(f"reauth-ip:{rate_limit.client_ip(request)}", 30, 900)
+    if not verify_password(ctx.user.get("password_hash"), password):
         raise bad_request("Current password is incorrect", "INVALID_PASSWORD")
-    if current == new:
+    await rate_limit.reset(f"reauth:{ctx.user_id}")
+    now = utcnow()
+    await auth_db().sessions.update_one({"_id": ctx.session["_id"]}, {"$set": {"reauth_at": now}})
+    ctx.session["reauth_at"] = now
+
+
+async def change_password(ctx, current: str | None, new: str, request: Request | None = None) -> None:
+    if request is not None:
+        await rate_limit.check(f"password-change:{ctx.user_id}", 5, 3600)
+    if current is not None:
+        if not verify_password(ctx.user.get("password_hash"), current):
+            raise bad_request("Current password is incorrect", "INVALID_PASSWORD")
+    else:
+        require_recent_auth(ctx)
+    if verify_password(ctx.user.get("password_hash"), new):
         raise bad_request("New password must be different from the current password", "SAME_PASSWORD")
     await auth_db().users.update_one({"_id": ctx.user_id}, {"$set": {"password_hash": hash_password(new), "password_changed_at": utcnow(), "updated_at": utcnow()}})
     await revoke_all_sessions(ctx.user_id, except_session_id=ctx.session["_id"])

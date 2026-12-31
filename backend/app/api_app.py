@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import admin, agents, auth, buyers, catalogue, deals, internal, public, notifications, plans, properties, sellers, share, uploads
+from app.api.v1 import admin, agents, app_releases, auth, buyers, catalogue, deals, internal, public, notifications, plans, properties, sellers, share, uploads
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.database import mongo
@@ -65,7 +65,7 @@ async def get_meta():
     return meta()
 
 
-for r in (auth.router, agents.router, sellers.router, properties.router, buyers.router, plans.router, catalogue.router, uploads.router, notifications.router, deals.router, internal.router, share.router, admin.router, public.router):
+for r in (auth.router, agents.router, sellers.router, properties.router, buyers.router, plans.router, catalogue.router, uploads.router, notifications.router, deals.router, internal.router, share.router, admin.router, public.router, app_releases.router):
     api.include_router(r)
 app.include_router(api)
 

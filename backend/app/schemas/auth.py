@@ -49,7 +49,9 @@ class AdminLoginIn(Strict):
 
 
 class PasswordChangeIn(Strict):
-    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128, strip_whitespace=False)]
+    # Optional since Settings v2: without it the session must have signed in or re-confirmed the password recently
+    # (see auth_service.require_recent_auth). Older clients still send it and are checked as before.
+    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128, strip_whitespace=False)] | None = None
     new_password: StrongPassword
     confirm_password: Password
 
@@ -76,3 +78,12 @@ class RecoveryCompleteIn(Strict):
         if self.new_password != self.confirm_password:
             raise PydanticCustomError("passwords_mismatch", "Passwords do not match")
         return self
+
+
+class ReauthIn(Strict):
+    """Re-confirm the current password before a sensitive action (password change, account deletion)."""
+    password: Annotated[str, StringConstraints(min_length=1, max_length=128, strip_whitespace=False)]
+
+
+class DeleteAccountIn(Strict):
+    confirm: Annotated[str, StringConstraints(min_length=1, max_length=20)]

@@ -68,7 +68,7 @@ export default function NotificationBell({ admin = false }) {
   useEffect(() => { if (open && !admin && push === null) pushStatus().then(setPush) }, [open, admin, push])
 
   const markRead = async (n) => { if (!n.read) { try { await api.post(`${base}/${n.id}/read`) } catch { /* ignore */ } } }
-  const openItem = async (n) => { setOpen(false); await markRead(n); load(); if (n.link) navigate(n.link) }
+  const openItem = async (n) => { setOpen(false); await markRead(n); load(); if (/^https?:\/\//.test(n.link || "")) window.open(n.link, "_blank", "noopener"); else if (n.link) navigate(n.link) }
   const readAll = async () => { await api.post(`${base}/read-all`); load() }
   const turnOnPush = async () => {
     setBusy(true)

@@ -2,13 +2,14 @@ import { Alert, View } from 'react-native'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
-import { Avatar, Card, Divider, ListRow, Row, T } from '../../src/components/ui'
-import { Screen } from '../../src/components/feedback'
+import { Avatar, Button, Card, Divider, ListRow, Row, T } from '../../src/components/ui'
+import { Screen, useToast } from '../../src/components/feedback'
 import TabHeader from '../../src/components/TabHeader'
 import { useAuth } from '../../src/context/AuthContext'
 import { useTheme } from '../../src/context/ThemeContext'
+import { useReauth } from '../../src/features/account/useReauth'
 import { FloatingCalculator } from '../../src/features/calculator/CalculatorContext'
-import { authHeaders, fileUrl } from '../../src/services/api'
+import { api, authHeaders, fileUrl } from '../../src/services/api'
 import { displayPhone } from '../../src/utils/phone'
 import { space } from '../../src/theme/tokens'
 
@@ -17,7 +18,19 @@ export default function Account() {
   const { t } = useTranslation()
   const { c } = useTheme()
   const { user, logout } = useAuth()
+  const toast = useToast()
+  const reauth = useReauth()
   if (!user) return null
+  // The server identifies the agent from the session; "DELETE" is the explicit final confirmation.
+  const deleteAccount = async () => {
+    try { await reauth.run(() => api.post('/auth/delete-account', { confirm: 'DELETE' })) } catch (e: any) { if (!e?.cancelled) toast.error(e?.message || t('errors.ACTION_FAILED')); return }
+    toast.success(t('account.deleted'))
+    await logout()
+  }
+  const askDelete = () => Alert.alert(t('account.delete_title'), t('account.delete_text'), [
+    { text: t('actions.cancel'), style: 'cancel' },
+    { text: t('account.delete_account'), style: 'destructive', onPress: () => { deleteAccount() } },
+  ])
   const doLogout = () => Alert.alert(t('nav.logout'), t('mobile.logout_confirm'), [
     { text: t('actions.cancel'), style: 'cancel' },
     { text: t('nav.logout'), style: 'destructive', onPress: () => { logout() } },
@@ -46,7 +59,9 @@ export default function Account() {
           <Divider />
           <ListRow icon="log-out-outline" tone="danger" title={t('nav.logout')} onPress={doLogout} />
         </Card>
+        <Button kind="dangerOutline" icon="trash-outline" title={t('account.delete_account')} onPress={askDelete} style={{ marginTop: space.lg, alignSelf: 'center', minWidth: 220 }} />
       </Screen>
+      {reauth.sheet}
       <FloatingCalculator aboveTabs />
     </View>
   )

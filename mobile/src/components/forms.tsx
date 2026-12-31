@@ -10,7 +10,7 @@ import { font, radius, space, TOUCH } from '../theme/tokens'
 import { Button, Row, T } from './ui'
 import { date as fmtDate, fromIst, istParts } from '../utils/format'
 
-export type Opt = { value: string; label: string }
+export type Opt = { value: string; label: string; icon?: keyof typeof Ionicons.glyphMap }
 
 /* ---------------- field frame ---------------- */
 export function FieldFrame({ label, required, error, hint, children, style }: { label?: string; required?: boolean; error?: string | null; hint?: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -134,7 +134,8 @@ export function Segmented({ options, value, onChange, style }: { options: Opt[];
         const on = o.value === value
         return (
           <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-            style={{ flex: 1, minHeight: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? c.surface : 'transparent', elevation: on ? 1 : 0 }}>
+            style={{ flex: 1, minHeight: 40, borderRadius: radius.sm, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? c.surface : 'transparent', elevation: on ? 1 : 0 }}>
+            {o.icon ? <Ionicons name={o.icon} size={17} color={on ? c.primary : c.text2} /> : null}
             <T variant="small" weight={on ? font.semibold : font.medium} color={on ? c.primary : c.text2} center numberOfLines={2}>{o.label}</T>
           </Pressable>
         )

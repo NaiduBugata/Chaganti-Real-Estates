@@ -115,6 +115,8 @@ APPROVAL = {
     ],
     "plan_access_grants": [IndexModel([("submission_id", A), ("agent_id", A)], unique=True, name="uniq_grant")],
     "plan_view_history": [IndexModel([("request_id", A), ("created_at", D)], name="request_created"), IndexModel([("created_at", D)], name="created")],
+    "app_releases": [IndexModel([("platform", A), ("version_code", D)], unique=True, name="platform_version"),
+                     IndexModel([("platform", A), ("active", A)], name="platform_active")],
     "password_recovery_requests": [
         IndexModel([("status", A), ("created_at", D)], name="status_created"),
         IndexModel([("user_id", A), ("status", A)], name="user_status"),

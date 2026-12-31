@@ -14,6 +14,7 @@ import { AuthProvider, useAuth } from '../src/context/AuthContext'
 import { MetaProvider } from '../src/context/MetaContext'
 import { ToastProvider } from '../src/components/feedback'
 import { CalculatorProvider } from '../src/features/calculator/CalculatorContext'
+import UpdateChecker from '../src/features/update/UpdateChecker'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
@@ -102,6 +103,7 @@ export default function RootLayout() {
                   <MetaProvider>
                     <CalculatorProvider>
                       <RootNav />
+                      <UpdateChecker />
                     </CalculatorProvider>
                   </MetaProvider>
                 </AuthProvider>

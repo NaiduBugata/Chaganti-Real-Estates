@@ -22,7 +22,7 @@ export default function Notifications() {
   const refreshBell = () => window.dispatchEvent(new Event('notifications:refresh'))
   const open = async (n) => {
     if (!n.read) { await api.post(`/notifications/${n.id}/read`); refreshBell() }
-    if (n.link) navigate(n.link); else reload(true)
+    if (/^https?:\/\//.test(n.link || "")) { window.open(n.link, "_blank", "noopener"); reload(true) } else if (n.link) navigate(n.link); else reload(true)
   }
   const readAll = async () => { await api.post('/notifications/read-all'); refreshBell(); reload(true) }
   const remove = async (n) => { await api.del(`/notifications/${n.id}`); refreshBell(); reload(true) }

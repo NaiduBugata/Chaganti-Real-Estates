@@ -1170,3 +1170,16 @@ body:has(.bottom-nav) .toasts { bottom: calc(80px + env(safe-area-inset-bottom))
 .agent-shell.has-bottom-nav:has(.sticky-actions) .calc-fab { bottom: calc(var(--bn-h) + var(--fab-gap) + 124px); }
 .agent-shell:not(.has-bottom-nav) .content { padding-bottom: 92px; }
 .has-bottom-nav .content { padding-bottom: calc(84px + 64px + env(safe-area-inset-bottom)); }
+
+/* Settings: four compact cards. Left: appearance, language, notifications; right: change password. */
+.settings-page { max-width: 980px; }
+.settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.settings-col { display: grid; gap: 16px; }
+.settings-card { display: grid; gap: 12px; padding: 18px 20px; }
+.settings-card .section-title { margin: 0; }
+.settings-card .segmented { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.settings-card .segmented button { justify-content: center; padding: 8px 12px; font-size: .88rem; min-height: 38px; }
+.settings-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 38px; }
+@media (max-width: 760px) { .settings-grid { grid-template-columns: 1fr; } }
+.acct-danger { display: flex; justify-content: center; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--border); }
+.acct-danger .btn { min-width: 200px; justify-content: center; }

@@ -9,6 +9,7 @@ import { useTheme } from '../src/context/ThemeContext'
 import { useInvalidate, usePagedList } from '../src/hooks/data'
 import { FloatingCalculator } from '../src/features/calculator/CalculatorContext'
 import { appRoute, notificationMessage, notificationTitle } from '../src/features/notifications/text'
+import { requestUpdateCheck } from '../src/features/update/UpdateChecker'
 import { api } from '../src/services/api'
 import { dial, displayPhone, telHref } from '../src/utils/phone'
 import { dateTime } from '../src/utils/format'
@@ -26,6 +27,7 @@ export default function Notifications() {
   const refresh = () => { list.refetch(); invalidate('notifications') }
   const open = async (n: any) => {
     try { if (!n.read) { await api.post(`/notifications/${n.id}/read`); refresh() } } catch { /* opening still works */ }
+    if (n.kind === 'app_update') { requestUpdateCheck(); return }
     const to = appRoute(n.link)
     if (to) router.push(to as any)
   }

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from app.dependencies.auth import Ctx, current_agent
 from app.core.errors import AppError
 from app.repositories.owned import AgentRepo
-from app.schemas.auth import LoginIn, PasswordChangeIn, RecoveryCompleteIn, RecoveryRequestIn, RegisterIn
+from app.schemas.auth import DeleteAccountIn, LoginIn, PasswordChangeIn, ReauthIn, RecoveryCompleteIn, RecoveryRequestIn, RegisterIn
 from app.services import auth_service
 from app.services.preferences import LanguageIn, account_prefs, set_language
 from app.utils.common import iso, sid
@@ -65,9 +65,33 @@ async def update_language(data: LanguageIn, ctx: Ctx = Depends(current_agent)):
 
 
 @router.post("/password/change")
-async def change_password(data: PasswordChangeIn, ctx: Ctx = Depends(current_agent)):
-    await auth_service.change_password(ctx, data.current_password, data.new_password)
+async def change_password(data: PasswordChangeIn, request: Request, ctx: Ctx = Depends(current_agent)):
+    await auth_service.change_password(ctx, data.current_password, data.new_password, request)
     return {"ok": True, "message": "Password updated. Other sessions were signed out."}
+
+
+@router.get("/recent-auth")
+async def recent_auth(ctx: Ctx = Depends(current_agent)):
+    """Lets the app decide whether to ask for the current password before a sensitive action."""
+    return {"recent": auth_service.has_recent_auth(ctx.session)}
+
+
+@router.post("/reauth")
+async def reauth(data: ReauthIn, request: Request, ctx: Ctx = Depends(current_agent)):
+    await auth_service.reauthenticate(ctx, data.password, request)
+    return {"ok": True}
+
+
+@router.post("/delete-account")
+async def delete_account(data: DeleteAccountIn, response: Response, ctx: Ctx = Depends(current_agent)):
+    """Permanently delete the signed-in agent's account. The agent comes from the session, never from the request body."""
+    from app.services import account_deletion
+    if data.confirm != "DELETE":
+        raise AppError(400, "CONFIRMATION_REQUIRED", "Type DELETE to confirm.")
+    auth_service.require_recent_auth(ctx)
+    await account_deletion.delete_account(ctx.user)
+    auth_service.clear_cookies(response, "agent")
+    return {"ok": True}
 
 
 @router.post("/password/recovery")

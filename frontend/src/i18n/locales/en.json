@@ -522,6 +522,10 @@
         "title_day": "Sale tomorrow",
         "title_at_time": "Sale time now",
         "message": "{{deal_ref}} · {{property_ref}} · {{buyer_name}} · {{time}}"
+      },
+      "app_update": {
+        "title": "Chaganti Real Estate Update Available",
+        "message": "A new version is available with improved Settings, simplified notifications and an enhanced password change experience. Update now to enjoy the latest improvements."
       }
     },
     "mark_read": "Mark as read",
@@ -1091,7 +1095,14 @@
       "p3": "Sharing never happens automatically. Customer contact details and private notes are left out of share templates unless you include them.",
       "p4": "Passwords are hashed with Argon2id. Sessions use secure HttpOnly cookies and are never stored in browser storage.",
       "p5": "Note: people with direct administrative access to the database server itself are outside the application's access controls."
-    }
+    },
+    "notifications": "Notifications",
+    "on": "On",
+    "off": "Off",
+    "reauth_title": "Confirm it’s you",
+    "reauth_text": "For your security, enter your current password to continue.",
+    "reauth_continue": "Continue",
+    "current_password": "Current password"
   },
   "admin": {
     "mfa_on": "MFA on",
@@ -1588,7 +1599,9 @@
     "PRICE_REQUIRED": "Enter the selling price.",
     "DEAL_STATE_CHANGED": "This deal was already updated. It is now {{status}}.",
     "PROPERTY_HAS_DEAL": "Cancel or complete the open deal before deleting this property.",
-    "PROPERTY_ID_CONFLICT": "Could not assign a property ID. Please try again."
+    "PROPERTY_ID_CONFLICT": "Could not assign a property ID. Please try again.",
+    "REAUTH_REQUIRED": "Please confirm your current password to continue.",
+    "CONFIRMATION_REQUIRED": "Please confirm to continue."
   },
   "validation": {
     "required": "Required",
@@ -2823,5 +2836,19 @@
     "sharing": "Sharing & Ads",
     "ads": "Advertisements",
     "share_buyers": "Share Buyers"
+  },
+  "account": {
+    "delete_account": "Delete Account",
+    "delete_title": "Delete your account?",
+    "delete_text": "Your account and all your saved records will be permanently deleted. You can register again using the same mobile number and email address, but your previous data cannot be recovered.",
+    "deleted": "Your account has been deleted."
+  },
+  "update": {
+    "title": "Update Available",
+    "text": "A new version of Chaganti Real Estate is available.",
+    "version": "Version {{version}}",
+    "now": "Update Now",
+    "later": "Later",
+    "required": "This update is required to keep using the app."
   }
 }
