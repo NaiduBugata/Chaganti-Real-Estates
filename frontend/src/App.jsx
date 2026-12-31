@@ -22,6 +22,9 @@ const Contact = lazy(() => import('./pages/public/Contact'))
 const AdminLogin = lazy(() => import('./pages/auth/AdminLogin'))
 const LanguageSelection = lazy(() => import('./pages/auth/LanguageSelection'))
 const Dashboard = lazy(() => import('./pages/agent/Dashboard'))
+const AgentHome = lazy(() => import('./pages/agent/Home'))
+const Locker = lazy(() => import('./pages/agent/Locker'))
+const Account = lazy(() => import('./pages/agent/Account'))
 const FollowUps = lazy(() => import('./pages/agent/FollowUps'))
 const Deals = lazy(() => import('./pages/agent/Deals'))
 const Notifications = lazy(() => import('./pages/agent/Notifications'))
@@ -71,10 +74,13 @@ export default function App() {
                       <Route path="/register" element={<Register />} />
                       <Route path="/forgot-password" element={<ForgotPassword />} />
                     </Route>
-                    <Route path="/account-status" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/account-status" element={<Navigate to="/home" replace />} />
                     <Route element={<ProtectedRoute />}>
                       <Route path="/select-language" element={<LanguageSelection />} />
                       <Route element={<AgentLayout />}>
+                        <Route path="/home" element={<AgentHome />} />
+                        <Route path="/locker" element={<Locker />} />
+                        <Route path="/account" element={<Account />} />
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/sellers" element={<SellerList />} />
                         <Route path="/sellers/new" element={<PropertyForm withSeller />} />

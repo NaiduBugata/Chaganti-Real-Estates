@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Compass, Eye, Funnel, LayoutGrid, List, MapPin, Megaphone, Pencil, Plus, Ruler } from '../../components/ui/icons'
+import { Compass, Eye, Funnel, LayoutGrid, List, MapPin, Megaphone, Pencil, Plus, Ruler, Store } from '../../components/ui/icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import AdModal from '../../components/common/AdModal'
@@ -78,7 +78,7 @@ export default function PropertyList() {
   return (
     <div className="stack lg mod-properties">
       <PageHeader title={t('nav.properties')} description={data ? t('properties.total', { count: data.total }) : null}
-        actions={<Link className="btn btn-primary" to="/properties/new"><Plus /> {t('properties.add')}</Link>} />
+        actions={<><Link className="btn btn-secondary" to="/sellers"><Store /> {t('nav.sellers')}</Link><Link className="btn btn-primary" to="/properties/new"><Plus /> {t('properties.add')}</Link></>} />
       <div className="card">
         <div className="filter-bar">
           <SearchBar value={q} onChange={reset(setQ)} placeholder={t('properties.search_placeholder')} />

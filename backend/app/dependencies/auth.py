@@ -29,12 +29,18 @@ class Ctx:
         return self.user["_id"]
 
 
+def bearer_token(request: Request) -> str:
+    """Session token sent by the native mobile app (Authorization: Bearer ...); browsers use the cookie."""
+    h = request.headers.get("authorization", "")
+    return h[7:].strip() if h[:7].lower() == "bearer " else ""
+
+
 def _unauth(msg="Please sign in to continue"):
     return AppError(401, "UNAUTHENTICATED", msg)
 
 
 async def _load(request: Request, cookie: str, role: str) -> Ctx:
-    token = request.cookies.get(cookie)
+    token = request.cookies.get(cookie) or (bearer_token(request) if role == "agent" else "")
     if not token or len(token) > 200:
         raise _unauth()
     now = utcnow()

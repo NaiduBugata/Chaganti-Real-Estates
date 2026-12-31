@@ -211,6 +211,13 @@ export default function FollowUps() {
     return () => { window.removeEventListener('followups:changed', on); window.removeEventListener('notifications:live', on) }
   }, [reload])
 
+  // ?new=1 (from the Home quick actions) opens the add form
+  useEffect(() => {
+    if (params.get('new') !== '1') return
+    setModal({ open: true, item: null })
+    const p = new URLSearchParams(params); p.delete('new'); setParams(p, { replace: true })
+  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // ?open=<id> (from a notification) opens that follow-up
   useEffect(() => {
     if (!openId) return

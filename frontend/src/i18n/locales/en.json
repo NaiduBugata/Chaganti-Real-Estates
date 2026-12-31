@@ -112,7 +112,9 @@
     "account_menu": "Account menu",
     "registered_agents": "Registered Agents",
     "plan_view_requests": "Plan View Requests",
-    "deals": "Deals & Reminders"
+    "deals": "Deals & Reminders",
+    "home": "Home",
+    "locker": "Locker"
   },
   "auth_layout": {
     "admin_tag": "Restricted access",
@@ -2800,5 +2802,26 @@
     "area_unit": "Area unit",
     "length": "Length",
     "width": "Width"
+  },
+  "home": {
+    "hi": "Hi, {{name}}",
+    "tagline": "Follow up today, close tomorrow.",
+    "check_followups": "Check follow-ups",
+    "quick_actions": "Quick actions",
+    "add_property": "Add Property",
+    "add_buyer": "Add Buyer",
+    "add_seller": "Add Seller",
+    "add_followup": "Add Follow-up",
+    "share_property": "Share Property"
+  },
+  "locker": {
+    "plans": "Plans",
+    "my_plans": "My Plans",
+    "upload_plan": "Upload Plan",
+    "approved_plans": "Approved Plans",
+    "plan_requests": "Plan Requests",
+    "sharing": "Sharing & Ads",
+    "ads": "Advertisements",
+    "share_buyers": "Share Buyers"
   }
 }

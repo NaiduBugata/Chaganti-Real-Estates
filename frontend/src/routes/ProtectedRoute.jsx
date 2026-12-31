@@ -12,7 +12,7 @@ export default function ProtectedRoute() {
   // First login: a language must be chosen before anything else.
   const needsLanguage = !user.preferences?.language_selected
   if (needsLanguage && location.pathname !== '/select-language') return <Navigate to="/select-language" replace />
-  if (!needsLanguage && location.pathname === '/select-language') return <Navigate to="/dashboard" replace />
+  if (!needsLanguage && location.pathname === '/select-language') return <Navigate to="/home" replace />
   return <Outlet />
 }
 
@@ -38,6 +38,6 @@ export function GuestRoute({ admin = false }) {
     return adm.admin ? <Navigate to="/admin/dashboard" replace /> : <Outlet />
   }
   if (agent.loading) return <PageLoader />
-  if (agent.user) return <Navigate to={!agent.user.preferences?.language_selected ? '/select-language' : '/dashboard'} replace />
+  if (agent.user) return <Navigate to={!agent.user.preferences?.language_selected ? '/select-language' : '/home'} replace />
   return <Outlet />
 }

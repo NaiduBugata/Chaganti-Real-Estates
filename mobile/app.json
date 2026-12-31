@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "Chaganti Real Estate",
+    "slug": "chaganti-real-estate",
+    "scheme": "chaganti",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.chaganti.realestate",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take photos of properties and your profile picture.",
+        "NSPhotoLibraryUsageDescription": "Choose photos of properties and your profile picture.",
+        "NSPhotoLibraryAddUsageDescription": "Save property advertisements to your photos.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.chaganti.realestate",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#12483C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.CAMERA"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-image",
+      "expo-sharing",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F6F8",
+          "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#1C2523" }
+        }
+      ],
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos of properties and your profile picture.",
+          "cameraPermission": "Take photos of properties and your profile picture.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Save property advertisements to your photos.",
+          "savePhotosPermission": "Save property advertisements to your photos.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": false },
+    "extra": { "eas": {} }
+  }
+}

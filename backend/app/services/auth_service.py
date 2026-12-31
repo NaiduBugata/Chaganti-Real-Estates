@@ -9,7 +9,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, bad_request, conflict
 from app.core.security import hash_password, hash_token, needs_rehash, new_token, verify_password
 from app.database.mongo import approval_db, auth_db
-from app.dependencies.auth import ADMIN_COOKIE, ADMIN_CSRF, AGENT_COOKIE, AGENT_CSRF
+from app.dependencies.auth import ADMIN_COOKIE, ADMIN_CSRF, AGENT_COOKIE, AGENT_CSRF, bearer_token
 from app.repositories.owned import AgentRepo
 from app.services.agent_events import DEFAULT_NOTIFICATION_PREFS, log_activity
 from app.utils import rate_limit
@@ -31,6 +31,8 @@ async def create_session(response: Response, request: Request, user: dict) -> st
         "created_at": now, "last_seen": now, "expires_at": expires,
         "ip": rate_limit.client_ip(request), "user_agent": (request.headers.get("user-agent") or "")[:200],
     })
+    # The native mobile app cannot rely on cookies; its login routes return these values in the body instead.
+    request.state.session_token, request.state.csrf_token = token, csrf
     cookie, csrf_cookie = _cookie_names(user["role"])
     max_age = s.SESSION_EXPIRY_HOURS * 3600
     response.set_cookie(cookie, token, max_age=max_age, httponly=True, secure=s.COOKIE_SECURE, samesite="lax", path="/")
@@ -46,7 +48,7 @@ def clear_cookies(response: Response, role: str) -> None:
 
 async def revoke_session(request: Request, role: str) -> None:
     cookie, _ = _cookie_names(role)
-    token = request.cookies.get(cookie)
+    token = request.cookies.get(cookie) or (bearer_token(request) if role == "agent" else "")
     if token:
         await auth_db().sessions.delete_one({"token_hash": hash_token(token)})
 

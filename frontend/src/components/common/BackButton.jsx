@@ -27,7 +27,7 @@ export function parentPath(pathname) {
   const parent = '/' + parts.slice(0, -1).join('/')
   if (admin) return parts.length > 2 ? parent : '/admin/dashboard'
   if (PUBLIC.includes(pathname)) return '/'
-  return parts.length > 1 ? parent : '/dashboard'
+  return parts.length > 1 ? parent : '/home'
 }
 
 export default function BackButton({ fallback, className = '' }) {

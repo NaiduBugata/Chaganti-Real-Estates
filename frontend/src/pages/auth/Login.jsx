@@ -24,7 +24,7 @@ export default function Login() {
     try {
       const user = await login(v.identifier.trim(), v.password)
       if (!user.preferences?.language_selected) navigate('/select-language', { replace: true })
-      else navigate(location.state?.from || '/dashboard', { replace: true })
+      else navigate(location.state?.from || '/home', { replace: true })
     } catch (e) { setError(e.code === 'INVALID_CREDENTIALS' ? t('auth.login.invalid') : e.code === 'ACCOUNT_SUSPENDED' ? t('auth.login.suspended') : e.message) }
   }
   return (

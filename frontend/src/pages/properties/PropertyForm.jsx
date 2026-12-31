@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Calculator, Camera, FileClock, IndianRupee, LayoutGrid, NotebookPen, Ruler, Save, UserRound } from '../../components/ui/icons'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -19,7 +19,7 @@ import DirectionPicker, { directionOptions } from '../../components/forms/Direct
 import CalcValues from '../../components/property/CalcValues'
 import { convert, floorList, propertyCalc } from '../../utils/calc'
 import { AREA_UNITS, LENGTH_UNITS, convertArea, convertLength, roundInput } from '../../utils/measure'
-import AreaCalculator from '../../components/common/AreaCalculator'
+import { useCalculatorTarget } from '../../components/common/FloatingCalculator'
 import { useMeta } from '../../context/MetaContext'
 import { useToast } from '../../context/ToastContext'
 import { api, upload } from '../../services/api'
@@ -103,7 +103,6 @@ export default function PropertyForm({ withSeller = false }) {
   // Sides are typed in dimUnit and stored in feet; an open plot's known total area is typed in areaUnit and stored in sq yd
   const [dimUnit, setDimUnit] = useState('ft')
   const [areaUnit, setAreaUnit] = useState('sq_yard')
-  const [calcOpen, setCalcOpen] = useState(false)
   const { register, handleSubmit, reset, watch, setValue, setError: setFieldError, clearErrors, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { seller_id: fixedSeller || params.get('seller') || '', seller: { status: 'new' }, category: params.get('category') || '', price_mode: 'per_unit', status: 'available',
       negotiable: true, state: 'Andhra Pradesh', area_basis: 'estimated', details: {}, road_facings: [], new_seller: { full_name: '', mobile: '' } },
@@ -236,6 +235,9 @@ export default function PropertyForm({ withSeller = false }) {
     }
   }
 
+  // The floating Area Calculator fills this form via "Use Calculated Area"
+  const calcTarget = useRef({})
+  useCalculatorTarget({ onUse: (r) => calcTarget.current.onUse?.(r), initial: () => calcTarget.current.initial?.() })
   if (loading) return <PageLoader />
   if (loadError) return <ErrorState error={loadError} />
   const err = (k) => k.split('.').reduce((o, p) => o?.[p], errors)?.message
@@ -258,12 +260,12 @@ export default function PropertyForm({ withSeller = false }) {
     if (cat === 'agricultural_land') { const acres = r.sqft / 43560; setValue('details.acres', String(Math.floor(acres))); setValue('details.cents', roundInput((acres - Math.floor(acres)) * 100)) }
     clearErrors(); toast.success(t('areaCalc.used'))
   }
+  calcTarget.current = { onUse: applyCalc, initial: () => ({ east: d.dim_east ?? '', west: d.dim_west ?? '', north: d.dim_north ?? '', south: d.dim_south ?? '', unit: dimUnit }) }
   const dimsHead = (
     <div className="span-all dims-head">
       <div className="segmented" role="radiogroup" aria-label={t('areaCalc.side_unit')}>
         {LENGTH_UNITS.map((u) => <button key={u} type="button" role="radio" aria-checked={dimUnit === u} className={dimUnit === u ? 'active' : ''} onClick={() => dimUnit !== u && changeDimUnit(u)}>{t(`units.length.${u}`)}</button>)}
       </div>
-      <button type="button" className="btn btn-secondary btn-sm calc-link" onClick={() => setCalcOpen(true)} title={t('areaCalc.open')}><Calculator /> {t('areaCalc.open')}</button>
     </div>
   )
   const text = (k, req, extra = {}) => <FormInput key={k} label={t(`propertyFields.${k}`)} required={req} maxLength={300} error={err(`details.${k}`)} {...extra} {...register(`details.${k}`)} />
@@ -481,8 +483,6 @@ export default function PropertyForm({ withSeller = false }) {
           <button className="btn btn-primary" disabled={isSubmitting || !cat}>{isSubmitting ? <span className="spinner" /> : <Save />} {withSeller ? t('sellers.save_with_property') : t('properties.save')}</button>
         </div>
       </form>
-      <AreaCalculator open={calcOpen} onClose={() => setCalcOpen(false)} onUse={applyCalc}
-        initial={{ east: d.dim_east ?? '', west: d.dim_west ?? '', north: d.dim_north ?? '', south: d.dim_south ?? '', unit: dimUnit }} />
     </div>
   )
 }

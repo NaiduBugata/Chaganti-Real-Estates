@@ -3,6 +3,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import { PageHeaderProvider } from '../context/PageHeaderContext'
 import Sidebar from '../components/layout/Sidebar'
+import BottomNav from '../components/layout/BottomNav'
+import { CalculatorProvider, FloatingCalculatorButton } from '../components/common/FloatingCalculator'
 import { useAuth } from '../context/AuthContext'
 import { displayName } from '../utils/displayName'
 import useShell from './useShell'
@@ -10,7 +12,7 @@ import moduleFor from './moduleFor'
 import { useTranslation } from 'react-i18next'
 
 const TITLES = [
-  ['/dashboard', 'nav.dashboard'], ['/sellers', 'nav.sellers'], ['/properties', 'nav.properties'], ['/buyers', 'nav.buyers'], ['/plans', 'nav.plans'],
+  ['/home', 'nav.home'], ['/locker', 'nav.locker'], ['/account', 'nav.account'], ['/deals', 'nav.deals'], ['/dashboard', 'nav.dashboard'], ['/sellers', 'nav.sellers'], ['/properties', 'nav.properties'], ['/buyers', 'nav.buyers'], ['/plans', 'nav.plans'],
   ['/share', 'nav.share'], ['/follow-ups', 'nav.followups'], ['/notifications', 'nav.notifications'], ['/profile', 'nav.profile'], ['/settings', 'nav.settings'], ['/help', 'nav.help'],
 ]
 
@@ -24,11 +26,11 @@ export default function AgentLayout() {
   const doLogout = async () => { await logout(); navigate('/login', { replace: true }) }
   return (
     <PageHeaderProvider>
-    <div className={shell.cls}>
-      <Sidebar collapsed={shell.collapsed} mobile={shell.mobile} onToggle={shell.toggle} user={user} onNavigate={shell.close} onLogout={doLogout} />
-      {shell.mobileOpen && <div className="backdrop" onClick={shell.close} />}
+    <CalculatorProvider>
+    <div className={`${shell.cls} agent-shell ${shell.mobile ? 'has-bottom-nav' : ''}`}>
+      {!shell.mobile && <Sidebar collapsed={shell.collapsed} mobile={false} onToggle={shell.toggle} />}
       <div className="main">
-        <Header title={title} mobile={shell.mobile} onToggleSidebar={shell.toggle}
+        <Header title={title} mobile={shell.mobile} onToggleSidebar={shell.mobile ? undefined : shell.toggle}
           profile={{ name: displayName(user), subtitle: user.agent_ref, photo: user.photo_url, onLogout: doLogout,
             items: [
               { to: '/profile', icon: UserRound, label: t('nav.my_profile') },
@@ -37,7 +39,10 @@ export default function AgentLayout() {
             ] }} />
         <main className={`content ${moduleFor(pathname)}`}><Outlet /></main>
       </div>
+      <FloatingCalculatorButton />
+      {shell.mobile && <BottomNav />}
     </div>
+    </CalculatorProvider>
     </PageHeaderProvider>
   )
 }

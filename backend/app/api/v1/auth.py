@@ -22,16 +22,24 @@ async def agent_me(user: dict) -> dict:
     }
 
 
+def mobile_session(request: Request) -> dict:
+    """Session values for the native mobile app only (it sends X-Client-Platform: mobile); the web keeps using cookies."""
+    if request.headers.get("x-client-platform", "").lower() != "mobile":
+        return {}
+    token = getattr(request.state, "session_token", None)
+    return {"session": {"token": token, "csrf_token": request.state.csrf_token}} if token else {}
+
+
 @router.post("/register", status_code=201)
 async def register(data: RegisterIn, request: Request, response: Response):
     user = await auth_service.register_agent(data, request, response)
-    return {"user": await agent_me(user)}
+    return {"user": await agent_me(user), **mobile_session(request)}
 
 
 @router.post("/login")
 async def login(data: LoginIn, request: Request, response: Response):
     user = await auth_service.login(data.identifier, data.password, "agent", request, response)
-    return {"user": await agent_me(user)}
+    return {"user": await agent_me(user), **mobile_session(request)}
 
 
 @router.post("/logout")

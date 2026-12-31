@@ -348,3 +348,8 @@
 [data-theme="dark"] .acalc-compass path { fill: #9AD4BC; }
 [data-theme="dark"] .acalc-result { background: rgba(154, 212, 188, 0.08); border-color: rgba(154, 212, 188, 0.2); }
 [data-theme="dark"] .acalc-big { color: #F2F5F3; } [data-theme="dark"] .acalc-big span { color: #9AD4BC; }
+
+/* agent workspace navigation */
+[data-theme="dark"] .bottom-nav { background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: 0 -6px 20px rgba(0,0,0,.35); }
+[data-theme="dark"] .ahome-tile { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+[data-theme="dark"] .calc-fab { box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }

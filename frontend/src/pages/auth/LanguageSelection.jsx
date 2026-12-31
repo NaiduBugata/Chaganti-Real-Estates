@@ -29,7 +29,7 @@ export default function LanguageSelection({ admin = false }) {
     const ok = await setLanguage(choice)
     if (!ok) return
     if (admin) navigate('/admin/dashboard', { replace: true })
-    else navigate('/dashboard', { replace: true })
+    else navigate('/home', { replace: true })
   }
 
   return (
