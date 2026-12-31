@@ -526,7 +526,7 @@
       },
       "app_update": {
         "title": "Chaganti Real Estate Update Available",
-        "message": "A new version is available with improved Settings, simplified notifications and an enhanced password change experience. Update now to enjoy the latest improvements."
+        "message": "Version {{version}} is available with the latest improvements. Update now to get them."
       }
     },
     "mark_read": "Mark as read",

@@ -20,8 +20,7 @@ from app.utils.common import iso, oid, sid, utcnow
 router = APIRouter(tags=["app"])
 
 UPDATE_TITLE = "Chaganti Real Estate Update Available"
-UPDATE_MESSAGE = ("A new version is available with improved Settings, simplified notifications and an enhanced password change experience. "
-                  "Update now to enjoy the latest improvements.")
+UPDATE_MESSAGE = "Version {version} is available with the latest improvements. Update now to get them."
 
 
 class ReleaseIn(Strict):
@@ -83,7 +82,7 @@ async def notify_agents(release: dict) -> int:
         if await adb.agent_events.find_one({"agent_id": a["_id"], "kind": "app_update", "params.version_code": release["version_code"]}, {"_id": 1}):
             continue
         docs.append({"agent_id": a["_id"], "kind": "app_update", "title": UPDATE_TITLE,
-                     "message": f"{UPDATE_MESSAGE} Download: {release['download_url']}", "link": release["download_url"],
+                     "message": f"{UPDATE_MESSAGE.format(version=release['version'])} Download: {release['download_url']}", "link": release["download_url"],
                      "params": {"version": release["version"], "version_code": release["version_code"], "url": release["download_url"]},
                      "category": "app_updates", "delivered": False, "created_at": now})
     if docs:
