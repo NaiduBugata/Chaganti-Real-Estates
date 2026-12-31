@@ -1,16 +1,19 @@
 import { useTranslation } from 'react-i18next'
 
-/** Approved brand mark (building in a green tile) with the company name and the workspace subtitle. */
-export function BrandMark() {
+/** Official brand mark (building in a green tile; same artwork as the favicon and app icon) with the company name. */
+export function BrandMark({ size = 36 }) {
   return (
-    <div className="brand-mark" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 21h18" />
-        <path d="M5 21V7l7-4 7 4v14" fill="rgba(232, 240, 233, 0.22)" />
-        <path d="M9 21v-4h6v4" stroke="#EDE3D8" />
-        <path d="M9 10h1" /><path d="M14 10h1" /><path d="M9 14h1" /><path d="M14 14h1" />
-      </svg>
-    </div>
+    <svg className="brand-logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="cre-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2E8B57" /><stop offset="1" stopColor="#134E4A" /></linearGradient></defs>
+      <rect width="64" height="64" rx="14" fill="url(#cre-logo-g)" />
+      <path d="M17 50V25l15-10.5L47 25v25z" fill="#fff" />
+      <rect x="12" y="49" width="40" height="3.2" rx="1.6" fill="#fff" />
+      <g fill="#186248">
+        <rect x="21.5" y="28" width="6" height="5.5" rx=".9" /><rect x="36.5" y="28" width="6" height="5.5" rx=".9" />
+        <rect x="21.5" y="37" width="6" height="5.5" rx=".9" /><rect x="36.5" y="37" width="6" height="5.5" rx=".9" />
+        <rect x="28.6" y="39.5" width="6.8" height="9.5" rx=".9" />
+      </g>
+    </svg>
   )
 }
 

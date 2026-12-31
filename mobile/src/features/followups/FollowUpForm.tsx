@@ -18,7 +18,10 @@ import { space } from '../../theme/tokens'
 
 /* Same fields, linking rules and request body as the web follow-up form (components/followups/FollowUpModal.jsx). */
 const CONTACT_TYPES = ['buyer', 'seller']
-const SERVER_FIELD: Record<string, string> = { title: 'title', related_id: 'related', related_type: 'contact_type', followup_type: 'followup_type', due_at: 'due', priority: 'priority',
+/** "other": a name and mobile typed in by hand, stored on the follow-up only (no buyer/seller record) */
+const TYPE_OPTIONS = [...CONTACT_TYPES, 'other']
+const tenDigits = (x: any) => { let d = String(x || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d }
+const SERVER_FIELD: Record<string, string> = { title: 'title', related_id: 'related', related_type: 'contact_type', contact_name: 'other_name', contact_mobile: 'other_mobile', followup_type: 'followup_type', due_at: 'due', priority: 'priority',
   description: 'description', remind_before: 'remind_before', reminder_minutes: 'reminder_minutes' }
 
 export type Preset = { type?: string; id?: string; name?: string; mobile?: string; ref?: string }
@@ -40,27 +43,28 @@ export default function FollowUpForm({ id, preset }: { id?: string; preset?: Pre
     defaultValues: (() => {
       const rt = preset?.type || ''
       return {
-        title: '', contact_type: CONTACT_TYPES.includes(rt) ? rt : '', followup_type: 'call',
+        title: '', contact_type: CONTACT_TYPES.includes(rt) ? rt : '', followup_type: 'call', other_name: '', other_mobile: '',
         keep: rt === 'property' && preset?.id ? { type: 'property', id: preset.id, name: preset.name, ref: preset.ref } : null,
         related: CONTACT_TYPES.includes(rt) && preset?.id ? { id: preset.id, name: preset.name || '', mobile: preset.mobile, ref: preset.ref } : null,
-        due: new Date(Date.now() + 3600000).toISOString(), priority: 'medium', description: '', reminder_enabled: true, remind_before: '15m', reminder_minutes: '',
+        due: new Date(Date.now() + 3600000).toISOString(), priority: 'medium', description: '', reminder_enabled: true, remind_before: 'at_time', reminder_minutes: '',
         notify_in_app: true, notify_push: true,
       }
     })(),
   })
   const { control, watch, setValue, setError: setFieldError, clearErrors, reset, formState } = form
-  useUnsavedGuard(formState.isDirty && !saved.current && !busy)
+  const allowLeave = useUnsavedGuard(formState.isDirty && !saved.current && !busy)
   useEffect(() => {
     if (!id) return
     api.get(`/follow-ups/${id}`).then(({ follow_up: f }) => {
       setInitial(f)
       const rt = f.related_type || 'none'
       reset({
-        title: f.title, contact_type: CONTACT_TYPES.includes(rt) ? rt : '', followup_type: f.followup_type || 'call',
-        keep: CONTACT_TYPES.includes(rt) ? null : { type: rt, id: f.related_id || null, name: f.related_name, ref: f.related_ref },
+        title: f.title, contact_type: TYPE_OPTIONS.includes(rt) ? rt : '', followup_type: f.followup_type || 'call',
+        other_name: rt === 'other' ? f.related_name || '' : '', other_mobile: rt === 'other' ? f.related_mobile || '' : '',
+        keep: TYPE_OPTIONS.includes(rt) ? null : { type: rt, id: f.related_id || null, name: f.related_name, ref: f.related_ref },
         related: CONTACT_TYPES.includes(rt) && f.related_id && !f.related_missing ? { id: f.related_id, name: f.related_name, mobile: f.related_mobile, ref: f.related_ref } : null,
         due: f.due_at, priority: f.priority || 'medium', description: f.description || '',
-        reminder_enabled: !!f.reminder_enabled, remind_before: f.remind_before || '15m', reminder_minutes: f.reminder_minutes == null ? '' : String(f.reminder_minutes),
+        reminder_enabled: !!f.reminder_enabled, remind_before: f.remind_before || 'at_time', reminder_minutes: f.reminder_minutes == null ? '' : String(f.reminder_minutes),
         notify_in_app: f.notify_in_app !== false, notify_push: f.notify_push !== false,
       })
     }).catch(setLoadError).finally(() => setLoading(false))
@@ -80,17 +84,21 @@ export default function FollowUpForm({ id, preset }: { id?: string; preset?: Pre
     const title = String(v.title || '').trim()
     if (!title) errs.title = t('validation.title_required')
     else if (title.length < 2) errs.title = t('validation.string_too_short', { min_length: 2 })
-    if (!keep && !CONTACT_TYPES.includes(v.contact_type)) errs.contact_type = t('contact.type_required')
+    if (!keep && !TYPE_OPTIONS.includes(v.contact_type)) errs.contact_type = t('contact.type_required')
     if (CONTACT_TYPES.includes(v.contact_type) && !v.related) errs.related = t('contact.contact_required')
+    const other = v.contact_type === 'other'
+    if (other && String(v.other_name || '').trim().length < 2) errs.other_name = t('contact.other_name_required')
+    if (other && !/^[6-9]\d{9}$/.test(tenDigits(v.other_mobile))) errs.other_mobile = t('validation.invalid_mobile')
     if (!v.due) errs.due = t('validation.datetime_required')
     else if (!id && new Date(v.due) < new Date(Date.now() - 60000)) errs.due = t('followups.time_in_past')
     if (v.reminder_enabled && v.remind_before === 'custom' && !(v.reminder_minutes !== '' && Number(v.reminder_minutes) >= 0 && Number(v.reminder_minutes) <= 43200)) errs.reminder_minutes = t('followups.custom_minutes_invalid')
     if (Object.keys(errs).length) { Object.entries(errs).forEach(([k, m]) => setFieldError(k, { message: m })); setError(t('validation.check_fields')); return }
     const useContact = CONTACT_TYPES.includes(v.contact_type)
-    const relatedType = useContact ? v.contact_type : (v.keep?.type || 'none')
-    const relatedId = useContact ? v.related?.id || null : (relatedType === 'none' ? null : v.keep?.id || null)
+    const relatedType = useContact || other ? v.contact_type : (v.keep?.type || 'none')
+    const relatedId = useContact ? v.related?.id || null : (relatedType === 'none' || other ? null : v.keep?.id || null)
     const body: any = {
-      title, related_type: relatedType, related_id: relatedId, followup_type: v.followup_type, due_at: v.due, priority: v.priority,
+      title, related_type: relatedType, related_id: relatedId,
+      ...(other ? { contact_name: String(v.other_name).trim(), contact_mobile: tenDigits(v.other_mobile) } : {}), followup_type: v.followup_type, due_at: v.due, priority: v.priority,
       description: v.description?.trim() || null, reminder_enabled: !!v.reminder_enabled, remind_before: v.remind_before,
       reminder_minutes: v.remind_before === 'custom' && v.reminder_minutes !== '' ? Number(v.reminder_minutes) : null,
       notify_in_app: !!v.notify_in_app, notify_push: !!v.notify_push,
@@ -101,6 +109,7 @@ export default function FollowUpForm({ id, preset }: { id?: string; preset?: Pre
       if (id) await api.patch(`/follow-ups/${id}`, body)
       else await api.post('/follow-ups', body)
       saved.current = true
+      allowLeave()
       toast.success(id ? t('followups.updated') : t('followups.scheduled'))
       await invalidate('follow-ups', 'follow-up', 'notifications', 'dashboard', 'buyer', 'seller', 'property')
       router.back()
@@ -123,10 +132,15 @@ export default function FollowUpForm({ id, preset }: { id?: string; preset?: Pre
           <FSelect control={control} name="followup_type" label={t('followups.type')} options={options('followup_types')} />
           <Controller control={control} name="contact_type" render={({ field, fieldState }) => (
             <SelectField label={t('contact.type')} required={!keep} placeholder={t('contact.choose_type')} value={field.value} error={fieldState.error?.message}
-              options={CONTACT_TYPES.map((k) => ({ value: k, label: t(`contact.types.${k}`) }))}
+              options={TYPE_OPTIONS.map((k) => ({ value: k, label: t(`contact.types.${k}`) }))}
               onChange={(x) => { field.onChange(x); setValue('related', null, { shouldDirty: true }); clearErrors('contact_type') }} />
           )} />
-          {contactType ? (
+          {contactType === 'other' ? (
+            <>
+              <FText control={control} name="other_name" label={t('contact.other_name')} required maxLength={100} />
+              <FText control={control} name="other_mobile" label={t('contact.other_mobile')} required keyboardType="phone-pad" maxLength={14} />
+            </>
+          ) : contactType ? (
             <Controller control={control} name="related" render={({ field, fieldState }) => (
               <ContactPicker type={contactType} value={field.value} required error={fieldState.error?.message} onChange={(x) => { field.onChange(x); if (x) clearErrors('related') }} />
             )} />

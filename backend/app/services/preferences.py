@@ -16,6 +16,11 @@ class LanguageIn(BaseModel):
     language: Literal["en", "te"]
 
 
+class TourIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    completed: bool
+
+
 class ThemeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     theme: Literal["light", "dark"]
@@ -24,7 +29,8 @@ class ThemeIn(BaseModel):
 def account_prefs(user: dict) -> dict:
     p = {**DEFAULT_PREFERENCES, **(user.get("preferences") or {})}
     lang = p.get("language") if p.get("language") in LANGUAGES else None
-    return {"language": lang, "language_selected": bool(p.get("language_selected") and lang), "theme": p.get("theme") if p.get("theme") in ("light", "dark") else "light"}
+    return {"language": lang, "language_selected": bool(p.get("language_selected") and lang), "theme": p.get("theme") if p.get("theme") in ("light", "dark") else "light",
+            "tour_completed": bool(p.get("tour_completed"))}
 
 
 async def set_language(user: dict, language: str) -> dict:
@@ -32,6 +38,13 @@ async def set_language(user: dict, language: str) -> dict:
     await auth_db().users.update_one({"_id": user["_id"]}, {"$set": {"preferences.language": language, "preferences.language_selected": True, "updated_at": utcnow()}})
     user.setdefault("preferences", {}).update(language=language, language_selected=True)
     return {"success": True, "language": language, "language_selected": True}
+
+
+async def set_tour(user: dict, completed: bool) -> dict:
+    """The guided app tour is shown once per account (web and mobile share this flag); Help & Support can replay it."""
+    await auth_db().users.update_one({"_id": user["_id"]}, {"$set": {"preferences.tour_completed": completed, "updated_at": utcnow()}})
+    user.setdefault("preferences", {})["tour_completed"] = completed
+    return {"success": True, "tour_completed": completed}
 
 
 async def set_theme(user: dict, theme: str) -> None:

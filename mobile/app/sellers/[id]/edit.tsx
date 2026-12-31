@@ -31,7 +31,7 @@ export default function EditSeller() {
   const [error, setError] = useState('')
   const saved = useRef(false)
   const { control, reset, handleSubmit, setError: setFieldError, formState } = useForm<any>({ defaultValues: { status: 'new' } })
-  useUnsavedGuard(formState.isDirty && !saved.current && !formState.isSubmitting)
+  const allowLeave = useUnsavedGuard(formState.isDirty && !saved.current && !formState.isSubmitting)
   useEffect(() => {
     api.get(`/sellers/${id}`).then(({ seller }) => reset({ ...Object.fromEntries(FIELDS.map((k) => [k, seller[k] ?? ''])), status: seller.status || 'new' }))
       .catch(setLoadError).finally(() => setLoading(false))
@@ -44,6 +44,7 @@ export default function EditSeller() {
     try {
       await api.patch(`/sellers/${id}`, body)
       saved.current = true
+      allowLeave()
       toast.success(t('sellers.updated'))
       await invalidate('seller', 'sellers', 'properties', 'property')
       router.back()

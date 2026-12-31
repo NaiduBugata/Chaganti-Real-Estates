@@ -103,7 +103,7 @@ export default function FollowUps() {
           <FSelectPlain label={t('fields.priority')} value={f.priority} onChange={(x) => setF((o) => ({ ...o, priority: x }))} options={options('followup_priorities')} />
           <FSelectPlain label={t('followups.type')} value={f.followup_type} onChange={(x) => setF((o) => ({ ...o, followup_type: x }))} options={options('followup_types')} />
           <FSelectPlain label={t('followups.related_to')} value={f.related_type} onChange={(x) => setF((o) => ({ ...o, related_type: x }))}
-            options={['buyer', 'seller', 'property', 'none'].map((k) => ({ value: k, label: t(`followups.related_types.${k}`) }))} />
+            options={['buyer', 'seller', 'other', 'property', 'none'].map((k) => ({ value: k, label: t(`followups.related_types.${k}`) }))} />
         </View>
       </Sheet>
     </View>

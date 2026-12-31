@@ -10,7 +10,7 @@ export default function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label={t('nav.main_navigation')}>
       {AGENT_NAV.map((it) => (
-        <Link key={it.key} to={it.to} className={`bn-item ${active === it.key ? 'active' : ''}`} aria-current={active === it.key ? 'page' : undefined}>
+        <Link key={it.key} to={it.to} className={`bn-item ${active === it.key ? 'active' : ''}`} aria-current={active === it.key ? 'page' : undefined} data-tour={it.key}>
           <span className="bn-ico"><it.icon /></span>
           <span className="bn-label">{t(it.label)}</span>
         </Link>

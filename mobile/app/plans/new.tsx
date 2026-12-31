@@ -31,7 +31,7 @@ export default function NewPlan() {
   const [busy, setBusy] = useState<null | 'draft' | 'submit'>(null)
   const done = useRef(false)
   const { control, handleSubmit, setError: setFieldError, formState } = useForm<any>({ defaultValues: { title: '', category: '' } })
-  useUnsavedGuard((formState.isDirty || !!file) && !done.current && !busy)
+  const allowLeave = useUnsavedGuard((formState.isDirty || !!file) && !done.current && !busy)
   const choose = async () => {
     const [f] = await pickDocument(ACCEPT)
     if (!f) return
@@ -49,13 +49,13 @@ export default function NewPlan() {
       plan = (await api.post('/plans', planBody(v))).plan
       if (file) { setProgress(0); await upload(`/plans/${plan.id}/versions`, { file }, {}, setProgress) }
       if (submit) await api.post(`/plans/${plan.id}/submit`, {})
-      done.current = true
+      done.current = true; allowLeave()
       toast.success(submit ? t('plans.submitted') : t('plans.draft_saved'))
       await invalidate('plans')
       router.replace(`/plans/${plan.id}`)
     } catch (e: any) {
       setProgress(null)
-      if (plan) { done.current = true; toast.error(t('plans.draft_created_but', { message: e.message })); await invalidate('plans'); router.replace(`/plans/${plan.id}`); return }
+      if (plan) { done.current = true; allowLeave(); toast.error(t('plans.draft_created_but', { message: e.message })); await invalidate('plans'); router.replace(`/plans/${plan.id}`); return }
       Object.entries(e?.fieldErrors?.() || {}).forEach(([k, m]) => setFieldError(k, { message: m as string }))
       setError(e.message)
     } finally { setBusy(null) }

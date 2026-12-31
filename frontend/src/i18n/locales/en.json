@@ -354,7 +354,8 @@
       "seller": "Seller",
       "buyer": "Buyer",
       "property": "Property",
-      "none": "General"
+      "none": "General",
+      "other": "Other"
     },
     "search": "Search title, name, mobile or ID",
     "all_priorities": "All priorities",
@@ -2644,9 +2645,10 @@
     "type": "Contact Type",
     "types": {
       "buyer": "Buyer",
-      "seller": "Seller"
+      "seller": "Seller",
+      "other": "Other"
     },
-    "choose_type": "Choose buyer or seller",
+    "choose_type": "Choose buyer, seller or other",
     "choose_type_first": "Choose a contact type first",
     "select": "Select Contact",
     "select_placeholder": "Select a {{type}}",
@@ -2657,10 +2659,13 @@
     "no_results": "No contacts found",
     "none": "No {{type}} records yet",
     "load_failed": "Contacts could not be loaded.",
-    "type_required": "Choose Buyer or Seller",
+    "type_required": "Choose Buyer, Seller or Other",
     "contact_required": "Select a contact",
     "keeps_property": "Linked to {{name}}. Choose a contact to link this follow-up to a buyer or seller instead.",
-    "keeps_general": "General follow-up. Choose a contact to link it to a buyer or seller."
+    "keeps_general": "General follow-up. Choose a contact to link it to a buyer or seller.",
+    "other_name": "Name",
+    "other_mobile": "Mobile Number",
+    "other_name_required": "Enter the contact's name"
   },
   "call_now": {
     "call": "Call Now",
@@ -2668,7 +2673,8 @@
     "unavailable": "Phone number unavailable",
     "contact_removed": "This contact was deleted",
     "call_name": "Call {{name}} on {{number}}",
-    "copy_manual": "Copying is blocked here. The number is {{number}}"
+    "copy_manual": "Copying is blocked here. The number is {{number}}",
+    "message": "Message"
   },
   "deals": {
     "sell": "Sell",
@@ -2850,5 +2856,58 @@
     "now": "Update Now",
     "later": "Later",
     "required": "This update is required to keep using the app."
+  },
+  "tour": {
+    "start": "Start App Tour",
+    "start_hint": "A short walk through the main parts of the app.",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip Tour",
+    "finish": "Finish",
+    "progress": "{{n}} of {{total}}",
+    "steps": {
+      "home": {
+        "title": "Home",
+        "text": "Your starting point. Quick buttons for everything you do every day are here."
+      },
+      "properties": {
+        "title": "Properties",
+        "text": "Add properties and sellers, and keep every detail in one place."
+      },
+      "buyers": {
+        "title": "Buyers",
+        "text": "Save what each buyer is looking for and see the properties that match."
+      },
+      "locker": {
+        "title": "Locker",
+        "text": "Your documents, plans and saved information, kept safe."
+      },
+      "bell": {
+        "title": "Follow-ups & Notifications",
+        "text": "Schedule calls and meetings. Reminders and updates appear here."
+      },
+      "calc": {
+        "title": "Area Calculator",
+        "text": "Work out plot area from its sides and convert land units instantly."
+      }
+    }
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "get_started": "Get Started",
+    "s1_title": "Manage Your Real Estate Business",
+    "s1_text": "Everything about your listings and clients, organised in one private workspace.",
+    "s1_f1": "Properties, sellers and buyers",
+    "s1_f2": "Neatly organised property details",
+    "s1_f3": "Buyers matched to suitable properties automatically",
+    "s1_f4": "One private workspace, only for you",
+    "s2_title": "Grow Your Business",
+    "s2_text": "Tools that help you reach buyers and never miss a follow-up.",
+    "s2_f1": "Create and share property ads",
+    "s2_f2": "Follow-ups with timely reminders",
+    "s2_f3": "Deals and property plans",
+    "s2_f4": "Land and plot area in seconds",
+    "page": "Page {{n}} of 2"
   }
 }

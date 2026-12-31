@@ -124,8 +124,10 @@ class BuyerIn(Strict):
 
 class FollowUpIn(Strict):
     title: Annotated[str, StringConstraints(min_length=2, max_length=150)]
-    related_type: Literal["buyer", "seller", "property", "none"] = "none"  # "none" = General
+    related_type: Literal["buyer", "seller", "other", "property", "none"] = "none"  # "none" = General
     related_id: Annotated[str, StringConstraints(max_length=24)] | None = None
+    contact_name: Name | None = None      # "other": a contact typed in by hand (no buyer/seller record)
+    contact_mobile: OptMobile = None
     followup_type: choice(C.FOLLOWUP_TYPES) = "call"
     due_at: datetime
     description: Long | None = None

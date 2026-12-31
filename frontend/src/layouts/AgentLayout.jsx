@@ -5,6 +5,7 @@ import { PageHeaderProvider } from '../context/PageHeaderContext'
 import Sidebar from '../components/layout/Sidebar'
 import BottomNav from '../components/layout/BottomNav'
 import { CalculatorProvider, FloatingCalculatorButton } from '../components/common/FloatingCalculator'
+import { AppTourProvider } from '../components/tour/AppTour'
 import { useAuth } from '../context/AuthContext'
 import { displayName } from '../utils/displayName'
 import useShell from './useShell'
@@ -27,6 +28,7 @@ export default function AgentLayout() {
   return (
     <PageHeaderProvider>
     <CalculatorProvider>
+    <AppTourProvider>
     <div className={`${shell.cls} agent-shell ${shell.mobile ? 'has-bottom-nav' : ''}`}>
       {!shell.mobile && <Sidebar collapsed={shell.collapsed} mobile={false} onToggle={shell.toggle} />}
       <div className="main">
@@ -42,6 +44,7 @@ export default function AgentLayout() {
       <FloatingCalculatorButton />
       {shell.mobile && <BottomNav />}
     </div>
+    </AppTourProvider>
     </CalculatorProvider>
     </PageHeaderProvider>
   )

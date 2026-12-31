@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Pressable } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { TourTarget } from '../tour/AppTour'
 import AreaCalculator, { type CalcInitial, type CalcResult } from './AreaCalculator'
 
 /**
@@ -57,13 +58,17 @@ export function FloatingCalculator({ aboveTabs = false, lift = 0 }: { aboveTabs?
   const insets = useSafeAreaInsets()
   const bottom = (aboveTabs ? 16 : insets.bottom + 20) + lift
   return (
+    <View style={{ position: 'absolute', right: 18, bottom }}>
+    <TourTarget name={aboveTabs ? 'calc' : 'calc-screen'}>
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={t('areaCalc.title')}
       style={({ pressed }) => ({
-        position: 'absolute', right: 18, bottom, width: 52, height: 52, borderRadius: 26, backgroundColor: '#287D56',
+        width: 52, height: 52, borderRadius: 26, backgroundColor: '#287D56',
         alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
         shadowColor: '#0b2f24', shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6,
       })}>
       <Ionicons name="calculator" size={24} color="#FFFFFF" />
     </Pressable>
+    </TourTarget>
+    </View>
   )
 }

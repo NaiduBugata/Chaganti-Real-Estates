@@ -46,7 +46,10 @@ async def refresh_contacts(repo: AgentRepo, followups: list[dict]) -> list[dict]
 
 
 def contact_out(f: dict) -> dict | None:
-    """Call Now data for a buyer/seller follow-up (after refresh_contacts)."""
+    """Call Now data for a buyer/seller follow-up (after refresh_contacts), or a contact typed in by hand ("other")."""
+    if f.get("related_type") == "other" and f.get("related_mobile"):
+        return {"type": "other", "id": None, "name": f.get("related_name"), "ref": None, "mobile": f.get("related_mobile"),
+                "tel": callable_number(f.get("related_mobile")), "missing": False}
     if f.get("related_type") not in CONTACT_TYPES or not f.get("related_id"):
         return None
     return {"type": f["related_type"], "id": str(f["related_id"]), "name": f.get("related_name"), "ref": f.get("related_ref"),

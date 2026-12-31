@@ -7,6 +7,8 @@ import { FilterTabs, TextField } from '../src/components/forms'
 import { EmptyState, Screen } from '../src/components/feedback'
 import { useTheme } from '../src/context/ThemeContext'
 import { FloatingCalculator } from '../src/features/calculator/CalculatorContext'
+import { startAppTour } from '../src/features/tour/AppTour'
+import { Button } from '../src/components/ui'
 import { space } from '../src/theme/tokens'
 
 /** Help & Support: the same topics and answers as the web help centre, searchable. */
@@ -36,6 +38,11 @@ export default function Help() {
       <Screen>
         <T variant="h3">{t('help.center_title')}</T>
         <T variant="small" muted>{t('help.description')}</T>
+        <Card style={{ gap: space.sm, backgroundColor: c.primarySoft, borderColor: c.primarySoft }}>
+          <Row gap={8}><Ionicons name="rocket-outline" size={18} color={c.primary} /><T variant="h3" style={{ flex: 1 }}>{t('tour.start')}</T></Row>
+          <T variant="small" muted>{t('tour.start_hint')}</T>
+          <Button small icon="play-outline" title={t('tour.start')} onPress={startAppTour} style={{ alignSelf: 'flex-start' }} />
+        </Card>
         <TextField value={q} onChangeText={setQ} placeholder={t('help.search_placeholder')} left={<Ionicons name="search" size={18} color={c.text2} />} />
         <FilterTabs value={cat} onChange={setCat} options={[{ value: '', label: t('common.all') }, ...TOPICS.map((x) => ({ value: x.key, label: t(`help.topics.${x.key}.title`) }))]} />
         {!visible.length ? <EmptyState icon="help-circle-outline" title={t('help.no_results')} message={t('states.try_different')} /> : visible.map((x) => (

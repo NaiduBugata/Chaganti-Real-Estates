@@ -91,7 +91,7 @@ export default function PropertyForm({ id, fixedSeller, withSeller = false, pres
     },
   })
   const { control, reset, watch, setValue, setError: setFieldError, clearErrors, formState } = form
-  useUnsavedGuard(formState.isDirty && !saved.current && !busy)
+  const allowLeave = useUnsavedGuard(formState.isDirty && !saved.current && !busy)
 
   useEffect(() => {
     const jobs: Promise<unknown>[] = []
@@ -213,6 +213,7 @@ export default function PropertyForm({ id, fixedSeller, withSeller = false, pres
       if (failed) toast.error(t('media.some_failed', { count: failed }))
       toast.success(draft ? t('properties.draft_saved', { ref: property.property_ref }) : withSeller ? t('sellers.added_with_property', { ref: property.property_ref }) : id ? t('properties.updated') : t('properties.added'))
       saved.current = true
+      allowLeave()
       await invalidate('properties', 'property', 'sellers', 'seller', 'dashboard')
       const sid = newSeller?.id || fixedSeller || property.seller_id
       if (id) router.back()

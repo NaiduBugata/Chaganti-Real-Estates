@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
-import { useFocusEffect, useNavigation, usePreventRemove } from 'expo-router'
+import { useFocusEffect, usePreventRemove } from 'expo-router'
 import { t } from '../i18n'
 import { useInfiniteQuery, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { api } from '../services/api'
@@ -52,13 +52,21 @@ export function useInvalidate() {
   return useCallback((...groups: string[]) => Promise.all(groups.map((g) => qc.invalidateQueries({ queryKey: [g] }))), [qc])
 }
 
-/** Ask before leaving a form with unsaved changes (Android back, swipe back or the header back button). */
+/**
+ * Ask before leaving a form with unsaved changes (Android back, swipe back or the header back button).
+ * Asks once per attempt. "Discard" uses `repeat()`, which turns the guard off before re-running the blocked
+ * navigation; dispatching the action directly while the guard is still on would be blocked again and show the
+ * same dialog in a loop. Call the returned `allowLeave()` right before navigating after a successful save.
+ */
 export function useUnsavedGuard(dirty: boolean) {
-  const navigation = useNavigation()
-  usePreventRemove(dirty, ({ data }) => {
+  const asking = useRef(false)
+  const allowLeave = usePreventRemove(dirty, ({ repeat }) => {
+    if (asking.current) return
+    asking.current = true
     Alert.alert(t('mobile.unsaved_title'), t('mobile.unsaved_text'), [
-      { text: t('mobile.keep_editing'), style: 'cancel' },
-      { text: t('mobile.discard'), style: 'destructive', onPress: () => navigation.dispatch(data.action) },
-    ])
+      { text: t('mobile.keep_editing'), style: 'cancel', onPress: () => { asking.current = false } },
+      { text: t('mobile.discard'), style: 'destructive', onPress: () => { asking.current = false; repeat() } },
+    ], { cancelable: true, onDismiss: () => { asking.current = false } })
   })
+  return allowLeave as () => void
 }

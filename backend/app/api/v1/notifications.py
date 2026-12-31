@@ -20,7 +20,7 @@ from app.schemas.records import FollowUpIn
 from app.services.agent_events import log_activity, sync_agent
 from app.services.contacts import callable_number, contact_out, refresh_contacts
 from app.services.serializers import followup_out
-from app.utils.common import iso, oid, oid_or_none, paginate_meta, sid, utcnow
+from app.utils.common import iso, normalize_mobile, oid, oid_or_none, paginate_meta, sid, utcnow
 
 router = APIRouter(tags=["notifications"])
 
@@ -49,6 +49,7 @@ async def _notification_contacts(repo: AgentRepo, items: list[dict]) -> dict:
 async def list_notifications(ctx: Ctx = Depends(current_agent), unread_only: bool = False,
                              page: int = Query(1, ge=1, le=1000), page_size: int = Query(20, ge=1, le=100)):
     repo = AgentRepo(ctx.agent_id)
+    await reminders.catch_up()  # creates due reminders now, even when the platform cron runs rarely
     await sync_agent(repo, ctx.user if ctx.user["status"] == "approved" else None)
     f = {"read": False} if unread_only else {}
     total = await repo.notifications.count(f)
@@ -56,6 +57,31 @@ async def list_notifications(ctx: Ctx = Depends(current_agent), unread_only: boo
     unread = await repo.notifications.count({"read": False})
     contacts = await _notification_contacts(repo, items)
     return {"items": [_n(n, contacts) for n in items], "unread": unread, **paginate_meta(total, page, page_size)}
+
+
+@router.get("/notifications/device-reminders")
+async def device_reminders(ctx: Ctx = Depends(approved_agent)):
+    """Upcoming follow-up and sale reminders for the phone to schedule as native notifications, so they fire on time
+    even when the app is closed. Empty when the agent turned reminders off. Read-only."""
+    repo = AgentRepo(ctx.agent_id)
+    now = utcnow()
+    profile = await private_db().agent_profiles.find_one({"agent_id": ctx.agent_id}, {"preferences": 1})
+    prefs = ((profile or {}).get("preferences") or {}).get("notifications") or {}
+    if not prefs.get("follow_up_reminders", True):
+        return {"follow_ups": [], "deals": [], "enabled": False}
+    horizon = now + timedelta(days=30)
+    fus = await repo.follow_ups.find({"status": "pending", "reminder_state": "scheduled", "remind_at": {"$gt": now - timedelta(minutes=2), "$lte": horizon}},
+                                     sort=[("remind_at", 1)], limit=200)
+    out_f = [{"id": sid(f["_id"]), "seq": f.get("reminder_seq", 0), "title": f.get("title") or "", "contact_name": f.get("related_name") or "",
+              "due_at": iso(f["due_at"]), "remind_at": iso(f["remind_at"])} for f in fus]
+    drs = await repo.deal_reminders.find({"state": "scheduled", "remind_at": {"$gt": now - timedelta(minutes=2), "$lte": horizon}},
+                                         sort=[("remind_at", 1)], limit=200)
+    deal_ids = list({r["deal_id"] for r in drs})
+    deals = {d["_id"]: d for d in await repo.deals.find({"_id": {"$in": deal_ids}})} if deal_ids else {}
+    out_d = [{"id": sid(r["_id"]), "deal_id": sid(r["deal_id"]), "stage": r["stage"], "deal_ref": (deals.get(r["deal_id"]) or {}).get("deal_ref") or "",
+              "scheduled_at": iso(r.get("scheduled_at")), "remind_at": iso(r["remind_at"])}
+             for r in drs if (deals.get(r["deal_id"]) or {}).get("status") == "scheduled"]
+    return {"follow_ups": out_f, "deals": out_d, "enabled": True}
 
 
 @router.post("/notifications/{notification_id}/read")
@@ -168,6 +194,9 @@ async def push_test(ctx: Ctx = Depends(current_agent)):
 
 async def _related(repo: AgentRepo, data: FollowUpIn) -> dict:
     """Related record (always looked up in the agent's own data): name, mobile and reference for display."""
+    if data.related_type == "other":  # typed in by hand: stored on the follow-up only
+        return {"related_type": "other", "related_id": None, "related_name": data.contact_name,
+                "related_mobile": normalize_mobile(data.contact_mobile), "related_ref": None}
     if data.related_type == "none" or not data.related_id:
         return {"related_type": "none", "related_id": None, "related_name": None, "related_mobile": None, "related_ref": None}
     rid = oid_or_none(data.related_id)
@@ -227,7 +256,7 @@ async def list_follow_ups(ctx: Ctx = Depends(approved_agent), view: str = Query(
         f["priority"] = priority
     if followup_type in C.FOLLOWUP_TYPES:
         f["followup_type"] = followup_type
-    if related_type in ("buyer", "seller", "property", "none"):
+    if related_type in ("buyer", "seller", "other", "property", "none"):
         f["related_type"] = related_type
     if related_id:
         f["related_id"] = oid_or_none(related_id)
@@ -304,13 +333,15 @@ def _schedule(doc: dict, current: dict | None) -> dict:
 def _validate_custom(data: FollowUpIn):
     if data.reminder_enabled and data.remind_before == "custom" and data.reminder_minutes is None:
         raise bad_request("Enter how many minutes before the follow-up to remind you", "REMINDER_MINUTES_REQUIRED")
+    if data.related_type == "other" and not (data.contact_name and data.contact_mobile):
+        raise bad_request("Enter the contact's name and mobile number", "CONTACT_DETAILS_REQUIRED")
 
 
 @router.post("/follow-ups", status_code=201)
 async def create_follow_up(data: FollowUpIn, ctx: Ctx = Depends(approved_agent)):
     _validate_custom(data)
     repo = AgentRepo(ctx.agent_id)
-    doc = data.model_dump(exclude={"related_type", "related_id", "status"})
+    doc = data.model_dump(exclude={"related_type", "related_id", "status", "contact_name", "contact_mobile"})
     doc.update(await _related(repo, data), status="pending")  # new follow-ups always start as Pending
     doc.update(_schedule(doc, None))
     f = await repo.follow_ups.insert(doc)
@@ -323,7 +354,7 @@ async def update_follow_up(fu_id: str, data: FollowUpIn, ctx: Ctx = Depends(appr
     _validate_custom(data)
     repo = AgentRepo(ctx.agent_id)
     f = await repo.follow_ups.get(fu_id, "Follow-up")
-    doc = data.model_dump(exclude={"related_type", "related_id", "status"})
+    doc = data.model_dump(exclude={"related_type", "related_id", "status", "contact_name", "contact_mobile"})
     doc.update(await _related(repo, data))
     doc["status"] = data.status or f.get("status", "pending")
     if doc["status"] == "completed" and f.get("status") != "completed":

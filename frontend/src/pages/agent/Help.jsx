@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import PageHeader from '../../components/common/PageHeader'
 import SearchBar from '../../components/common/SearchBar'
 import EmptyState from '../../components/ui/EmptyState'
+import { useAppTour } from '../../components/tour/AppTour'
 
 /** Help centre: categories of real topics with expandable answers, searchable. Contact goes through the administrator only. */
 const TOPICS = [
@@ -19,6 +20,7 @@ const TOPICS = [
 
 export default function Help() {
   const { t } = useTranslation()
+  const tour = useAppTour()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const term = q.trim().toLowerCase()
@@ -35,6 +37,10 @@ export default function Help() {
           <div><h2 style={{ fontSize: '1.15rem' }}>{t('help.center_title')}</h2><p className="small muted">{t('help.description')}</p></div>
         </div>
         <SearchBar value={q} onChange={setQ} placeholder={t('help.search_placeholder')} />
+        <div className="tour-start">
+          <div><strong>{t('tour.start')}</strong><p className="xs muted">{t('tour.start_hint')}</p></div>
+          <button type="button" className="btn btn-primary btn-sm" onClick={tour.start}><Rocket size={18} />{t('tour.start')}</button>
+        </div>
       </div>
       <div className="help-cats">
         {TOPICS.map((c) => (

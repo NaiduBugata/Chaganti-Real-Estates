@@ -190,6 +190,9 @@ async def _deliver(f: dict, kind: str, seq: int) -> bool:
     wanted = prefs.get("follow_up_reminders", True)
     link = f"/follow-ups?open={f['_id']}"
     callable_contact = False
+    if f.get("related_type") == "other":
+        from app.services.contacts import callable_number
+        callable_contact = bool(callable_number(f.get("related_mobile")))
     if f.get("related_type") in ("buyer", "seller") and f.get("related_id"):  # latest details of the selected contact
         from app.services.contacts import callable_number
         col = db.buyers if f["related_type"] == "buyer" else db.sellers
@@ -248,6 +251,27 @@ async def run_once(now=None) -> int:
         from app.services import deals  # sale reminders and overdue scheduled sales share this scheduler
         delivered += await deals.run_once(now)
     return delivered
+
+
+CATCH_UP_SECONDS = 30
+
+
+async def catch_up(now=None) -> int:
+    """Runs a scheduler pass at most once every CATCH_UP_SECONDS across all instances (a lock document in MongoDB).
+    Called when an app asks for notifications, so due reminders are created on time even where the hosting
+    platform's cron runs rarely (Vercel Hobby: once a day). Never raises."""
+    now = now or utcnow()
+    try:
+        from pymongo.errors import DuplicateKeyError
+        try:  # matches only when the lock is due; otherwise the upsert hits the existing _id and fails
+            await private_db().scheduler_locks.find_one_and_update(
+                {"_id": "reminders", "next_at": {"$lte": now}}, {"$set": {"next_at": now + timedelta(seconds=CATCH_UP_SECONDS)}}, upsert=True)
+        except DuplicateKeyError:
+            return 0  # a pass ran less than CATCH_UP_SECONDS ago
+        return await run_once(now)
+    except Exception:  # noqa: BLE001 - a failed pass must never break the request that triggered it
+        log.exception("Reminder catch-up pass failed")
+        return 0
 
 
 async def scheduler_loop(stop: asyncio.Event) -> None:

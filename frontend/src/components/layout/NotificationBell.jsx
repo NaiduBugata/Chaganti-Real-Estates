@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BellRing, Check, CheckCheck, Eye } from '../ui/icons'
+import { Bell, CalendarClock, CheckCheck, Download, FileText, Handshake, UserRound } from '../ui/icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, apiBase } from '../../services/api'
 import useClickOutside from '../../hooks/useClickOutside'
-import { useToast } from '../../context/ToastContext'
 import { relative } from '../../utils/format'
 import { notificationMessage, notificationTitle } from '../../utils/notifications'
-import { enablePush, pushStatus, registerWorker, syncSubscription } from '../../utils/push'
-import { SnoozeMenu, complete } from '../followups/FollowUpActions'
-import CallNow, { ContactLine } from '../followups/CallNow'
+import { registerWorker, syncSubscription } from '../../utils/push'
 
-const FU_KINDS = ['follow_up_reminder', 'follow_up_overdue', 'follow_up_upcoming']
+/** One small icon per kind of notification (same mapping as the mobile app). */
+export function NotificationIcon({ kind = '' }) {
+  const Icon = kind.startsWith('follow_up') ? CalendarClock : kind === 'deal_reminder' ? Handshake : kind.startsWith('plan') ? FileText
+    : kind === 'app_update' ? Download : /^(account|identity|registration|agent|password)/.test(kind) ? UserRound : Bell
+  return <span className="notif-ico" aria-hidden="true"><Icon /></span>
+}
 
 /**
  * Notification bell. Agents get live updates over Server-Sent Events (new reminders appear at once) and can turn
@@ -21,13 +23,16 @@ export default function NotificationBell({ admin = false }) {
   const base = admin ? '/admin/notifications' : '/notifications'
   const [open, setOpen] = useState(false)
   const [data, setData] = useState({ items: [], unread: 0 })
-  const [push, setPush] = useState(null)
-  const [busy, setBusy] = useState(false)
   const ref = useRef(null)
   const navigate = useNavigate()
-  const toast = useToast()
   const { t } = useTranslation()
   useClickOutside(ref, () => setOpen(false), open)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
   const load = useCallback(async () => {
     try { setData(await api.get(base, { page_size: 10 })) } catch { /* ignore transient */ }
@@ -65,25 +70,19 @@ export default function NotificationBell({ admin = false }) {
     }
   }, [load, admin])
 
-  useEffect(() => { if (open && !admin && push === null) pushStatus().then(setPush) }, [open, admin, push])
-
   const markRead = async (n) => { if (!n.read) { try { await api.post(`${base}/${n.id}/read`) } catch { /* ignore */ } } }
-  const openItem = async (n) => { setOpen(false); await markRead(n); load(); if (/^https?:\/\//.test(n.link || "")) window.open(n.link, "_blank", "noopener"); else if (n.link) navigate(n.link) }
-  const readAll = async () => { await api.post(`${base}/read-all`); load() }
-  const turnOnPush = async () => {
-    setBusy(true)
-    try {
-      const s = await enablePush()
-      setPush(s)
-      if (s === 'enabled') toast.success(t('push.enabled_toast'))
-      else if (s === 'denied') toast.error(t('push.denied'))
-    } catch (e) { toast.error(e) } finally { setBusy(false) }
+  // Only a click on a notification navigates: mark it read, close the popup, lower the count at once, then open its page.
+  const openItem = async (n) => {
+    setOpen(false)
+    if (!n.read) setData((d) => ({ ...d, unread: Math.max(0, (d.unread || 0) - 1), items: d.items.map((x) => (x.id === n.id ? { ...x, read: true } : x)) }))
+    await markRead(n); load(); window.dispatchEvent(new Event('notifications:changed'))
+    if (/^https?:\/\//.test(n.link || '')) window.open(n.link, '_blank', 'noopener')
+    else if (n.link) navigate(n.link)
   }
-  const fuStub = (n) => ({ id: n.follow_up_id, status: 'pending' })
-
+  const readAll = async () => { await api.post(`${base}/read-all`); load() }
   return (
     <div className="dropdown" ref={ref}>
-      <button className="notif-btn" onClick={() => { setOpen((o) => !o); if (!open) load() }} aria-label={t('notifications.bell_label', { count: data.unread })}>
+      <button className="notif-btn" data-tour="bell" onClick={() => { setOpen((o) => !o); if (!open) load() }} aria-label={t('notifications.bell_label', { count: data.unread })}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
@@ -91,44 +90,26 @@ export default function NotificationBell({ admin = false }) {
       </button>
       {open && (
         <div className="dropdown-menu notif-panel">
-          <div className="row between" style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+          <div className="notif-head">
             <strong>{t('nav.notifications')}{data.unread > 0 && <span className="badge badge-primary" style={{ marginLeft: 8 }}>{data.unread}</span>}</strong>
             {data.unread > 0 && <button className="btn btn-ghost btn-sm" onClick={readAll}><CheckCheck /> {t('notifications.mark_all_read')}</button>}
           </div>
-          {!admin && push && push !== 'enabled' && push !== 'unsupported' && (
-            <div className="notif-push">
-              <BellRing />
-              <div className="grow xs">{t(`push.status.${push}`)}</div>
-              {push === 'off' && <button className="btn btn-primary btn-sm" onClick={turnOnPush} disabled={busy}>{busy && <span className="spinner" />}{t('push.enable')}</button>}
-            </div>
-          )}
-          <div style={{ maxHeight: 400, overflowY: 'auto' }}>
-            {data.items.length === 0 && <div className="state" style={{ padding: 28 }}><p className="small">{t('notifications.all_caught_up')}</p></div>}
-            {data.items.map((n) => {
-              const fu = !admin && n.follow_up_id && FU_KINDS.includes(n.kind)
-              return (
-                <div key={n.id} className={`notif-item ${n.read ? '' : 'unread'} ${n.kind === 'follow_up_overdue' ? 'overdue' : ''}`} onClick={() => openItem(n)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && openItem(n)}>
-                  {!n.read ? <span className="dot" /> : <span style={{ width: 8 }} />}
-                  <div className="grow" style={{ minWidth: 0 }}>
-                    <div className="small" style={{ fontWeight: 600 }}>{notificationTitle(n)}</div>
-                    <div className="xs muted">{notificationMessage(n)}</div>
-                    {fu && n.contact && <div className="notif-contact"><ContactLine contact={n.contact} /></div>}
-                    <div className="xs muted" style={{ marginTop: 2 }}>{relative(n.created_at)}</div>
-                    {fu && (
-                      <div className="notif-actions" onClick={(e) => e.stopPropagation()}>
-                        <button className="btn btn-ghost btn-xs" onClick={() => openItem(n)}><Eye /> {t('notifications.view_followup')}</button>
-                        <SnoozeMenu f={fuStub(n)} small={false} onDone={async () => { await markRead(n); load() }} />
-                        <button className="btn btn-ghost btn-xs" onClick={async () => { await complete(fuStub(n), toast, t); await markRead(n); load() }}><Check /> {t('followups.complete')}</button>
-                        {!n.read && <button className="btn btn-ghost btn-xs" onClick={async () => { await markRead(n); load() }}>{t('notifications.mark_read')}</button>}
-                      </div>
-                    )}
-                    {fu && n.contact && <div className="notif-call"><CallNow contact={n.contact} size="xs" /></div>}
-                  </div>
+          <div className="notif-list">
+            {data.items.length === 0 && <div className="notif-empty"><Bell /><span>{t('notifications.empty')}</span></div>}
+            {data.items.map((n) => (
+              <div key={n.id} className={`notif-item ${n.read ? '' : 'unread'} ${n.kind === 'follow_up_overdue' ? 'overdue' : ''}`} onClick={() => openItem(n)} role="button" tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && openItem(n)}>
+                <NotificationIcon kind={n.kind} />
+                <div className="grow" style={{ minWidth: 0 }}>
+                  <div className="notif-title">{notificationTitle(n)}</div>
+                  <div className="notif-msg">{notificationMessage(n)}</div>
+                  <div className="notif-time">{relative(n.created_at)}</div>
                 </div>
-              )
-            })}
+                {!n.read && <span className="dot" aria-label={t('notifications.unread')} />}
+              </div>
+            ))}
           </div>
-          {!admin && <div style={{ padding: 8, borderTop: '1px solid var(--border)' }}><Link className="dropdown-item" style={{ justifyContent: 'center' }} to="/notifications" onClick={() => setOpen(false)}>{t('notifications.view_all')}</Link></div>}
+          {!admin && <Link className="notif-all" to="/notifications" onClick={() => setOpen(false)}>{t('notifications.view_all')}</Link>}
         </div>
       )}
     </div>

@@ -5,7 +5,7 @@ from app.core.errors import AppError
 from app.repositories.owned import AgentRepo
 from app.schemas.auth import DeleteAccountIn, LoginIn, PasswordChangeIn, ReauthIn, RecoveryCompleteIn, RecoveryRequestIn, RegisterIn
 from app.services import auth_service
-from app.services.preferences import LanguageIn, account_prefs, set_language
+from app.services.preferences import LanguageIn, TourIn, account_prefs, set_language, set_tour
 from app.utils.common import iso, sid
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -62,6 +62,11 @@ async def get_preferences(ctx: Ctx = Depends(current_agent)):
 @router.patch("/preferences/language")
 async def update_language(data: LanguageIn, ctx: Ctx = Depends(current_agent)):
     return await set_language(ctx.user, data.language)
+
+
+@router.patch("/preferences/tour")
+async def update_tour(data: TourIn, ctx: Ctx = Depends(current_agent)):
+    return await set_tour(ctx.user, data.completed)
 
 
 @router.post("/password/change")

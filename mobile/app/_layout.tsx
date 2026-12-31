@@ -15,6 +15,10 @@ import { MetaProvider } from '../src/context/MetaContext'
 import { ToastProvider } from '../src/components/feedback'
 import { CalculatorProvider } from '../src/features/calculator/CalculatorContext'
 import UpdateChecker from '../src/features/update/UpdateChecker'
+import NotificationsBridge from '../src/features/notifications/NotificationsBridge'
+import AppTour from '../src/features/tour/AppTour'
+import { OnboardingProvider, useOnboarding } from '../src/features/onboarding/state'
+import '../src/features/notifications/native'  // defines the background task at start-up
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
@@ -35,11 +39,18 @@ focusManager.setEventListener((handle) => {
 onlineManager.setOnline(true)
 
 function RootNav() {
+  const { user } = useAuth()
+  return <OnboardingProvider signedIn={!!user}><RootStack /></OnboardingProvider>
+}
+
+function RootStack() {
   const { user, loading } = useAuth()
+  const { done: onboarded } = useOnboarding()
   const { c, scheme } = useTheme()
   const { t } = useTranslation()
-  useEffect(() => { if (!loading) SplashScreen.hideAsync().catch(() => {}) }, [loading])
-  if (loading) return null
+  const ready = !loading && onboarded !== null
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}) }, [ready])
+  if (!ready) return null
   const signedIn = !!user
   const approved = signedIn && user?.status === 'approved'
   const needsLanguage = signedIn && !user?.preferences?.language_selected
@@ -48,7 +59,10 @@ function RootNav() {
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ ...header, animation: 'slide_from_right' }}>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!signedIn && !onboarded}>
+          <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn && !!onboarded}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && (!approved || needsLanguage)}>
@@ -104,6 +118,8 @@ export default function RootLayout() {
                     <CalculatorProvider>
                       <RootNav />
                       <UpdateChecker />
+                      <NotificationsBridge />
+                      <AppTour />
                     </CalculatorProvider>
                   </MetaProvider>
                 </AuthProvider>

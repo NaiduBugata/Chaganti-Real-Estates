@@ -17,7 +17,7 @@ export default function Sidebar({ collapsed, mobile, onToggle, onNavigate }) {
             const label = t(it.label)
             const on = active === it.key
             return (
-              <Link key={it.key} to={it.to} className={`nav-link ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={onNavigate} data-tip={label} aria-label={label}>
+              <Link key={it.key} to={it.to} className={`nav-link ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={onNavigate} data-tip={label} aria-label={label} data-tour={it.key}>
                 <span className="nav-ind" aria-hidden="true" /><span className="nav-ico"><it.icon /></span><span className="hide-collapsed">{label}</span>
               </Link>
             )

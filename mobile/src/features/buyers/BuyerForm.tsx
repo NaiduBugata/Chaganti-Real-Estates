@@ -40,7 +40,7 @@ export default function BuyerForm({ id }: { id?: string }) {
   const [busy, setBusy] = useState(false)
   const saved = useRef(false)
   const form = useForm<any>({ defaultValues: { status: 'new', requirement: { ...requirementToForm(), state: 'Andhra Pradesh', area_unit: 'sq_yard' } } })
-  useUnsavedGuard(form.formState.isDirty && !saved.current && !busy)
+  const allowLeave = useUnsavedGuard(form.formState.isDirty && !saved.current && !busy)
   useBuyerAreaTarget(form, 'requirement.')
   useEffect(() => {
     if (!id) return
@@ -62,6 +62,7 @@ export default function BuyerForm({ id }: { id?: string }) {
       const body = buyerBody(v)
       const { buyer } = id ? await api.patch(`/buyers/${id}`, body) : await api.post('/buyers', body)
       saved.current = true
+      allowLeave()
       toast.success(id ? t('buyers.updated') : t('buyers.added'))
       await invalidate('buyers', 'buyer', 'dashboard')
       if (id) router.back()

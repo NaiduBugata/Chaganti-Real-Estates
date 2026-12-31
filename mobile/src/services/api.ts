@@ -88,9 +88,15 @@ export async function request<T = any>(method: string, path: string, opts: { bod
     clearTimeout(timer)
   }
   if (!res.ok) throw await parseError(res, path)
+  if (unsafe) writeListeners.forEach((fn) => { try { fn(path) } catch { /* listener errors never break a request */ } })
   if (res.status === 204) return null as T
   return (await res.json()) as T
 }
+
+type WriteListener = (path: string) => void
+const writeListeners = new Set<WriteListener>()
+/** Called after every successful change (POST, PATCH, PUT, DELETE), e.g. to re-sync phone reminders. */
+export function onSuccessfulWrite(fn: WriteListener): () => void { writeListeners.add(fn); return () => { writeListeners.delete(fn) } }
 
 export const api = {
   get: <T = any>(path: string, query?: Query, opts?: { signal?: AbortSignal }) => request<T>('GET', path, { query, ...opts }),

@@ -19,7 +19,7 @@ export default function AgentHome() {
     { to: '/plans', icon: FileText, label: 'nav.plans' },
     { to: '/share', icon: Share2, label: 'home.share_property' },
     { to: '/deals', icon: Handshake, label: 'nav.deals' },
-    { onClick: () => setCalc(true), icon: Calculator, label: 'areaCalc.open' },
+    { onClick: () => setCalc(true), icon: Calculator, label: 'areaCalc.open', tour: 'calc' },
     { to: '/dashboard', icon: LayoutDashboard, label: 'nav.dashboard' },
   ]
   return (
@@ -39,7 +39,7 @@ export default function AgentHome() {
             const body = <><span className="ahome-ico"><it.icon /></span><span className="ahome-label">{t(it.label)}</span></>
             return it.to
               ? <Link key={it.label} to={it.to} className="ahome-tile">{body}</Link>
-              : <button key={it.label} type="button" className="ahome-tile" onClick={it.onClick}>{body}</button>
+              : <button key={it.label} type="button" className="ahome-tile" onClick={it.onClick} data-tour={it.tour}>{body}</button>
           })}
         </div>
       </section>

@@ -6,7 +6,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import FormInput from '../../components/forms/FormInput'
 import PasswordInput from '../../components/forms/PasswordInput'
 import { useAuth } from '../../context/AuthContext'
-import AuthLayout from '../../layouts/AuthLayout'
+import PublicNavbar from '../../components/public/PublicNavbar'
+import { BrandMark } from '../../components/ui/Brand'
 
 export default function Login() {
   const { t } = useTranslation()
@@ -28,19 +29,26 @@ export default function Login() {
     } catch (e) { setError(e.code === 'INVALID_CREDENTIALS' ? t('auth.login.invalid') : e.code === 'ACCOUNT_SUSPENDED' ? t('auth.login.suspended') : e.message) }
   }
   return (
-    <AuthLayout noBack>
-      <div className="stack lg">
-        <div><h1>{t('auth.login.title')}</h1><p className="muted" style={{ marginTop: 6 }}>{t('auth.login.subtitle')}</p></div>
-        {error && <div className="alert alert-danger"><AlertCircle /><span>{error}</span></div>}
-        <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
-          <FormInput label={t('auth.login.identifier')} icon={UserRound} autoComplete="username" autoFocus required error={errors.identifier?.message}
-            {...register('identifier', { required: t('auth.login.identifier_required') })} />
-          <PasswordInput label={t('fields.password')} required error={errors.password?.message} {...register('password', { required: t('auth.login.password_required') })} />
-          <div className="row end"><Link to="/forgot-password" className="small">{t('auth.login.forgot')}</Link></div>
-          <button className="btn btn-primary btn-lg btn-block" disabled={isSubmitting}>{isSubmitting ? <span className="spinner" /> : <LogIn />} {t('auth.login.submit')}</button>
-        </form>
-        <p className="small muted" style={{ textAlign: 'center' }}>{t('auth.login.new_agent')} <Link to="/register">{t('auth.login.create_account')}</Link></p>
-      </div>
-    </AuthLayout>
+    <div className="pub login-page">
+      <PublicNavbar />
+      <main className="login-wrap">
+        <div className="login-card">
+          <div className="login-brand">
+            <BrandMark size={52} />
+            <div><strong>{t('app.name')}</strong><div className="login-tag">{t('auth_layout.agent_tag')}</div></div>
+          </div>
+          <div className="login-head"><h1>{t('auth.login.title')}</h1><p className="muted small">{t('auth.login.subtitle')}</p></div>
+          {error && <div className="alert alert-danger" role="alert"><AlertCircle /><span>{error}</span></div>}
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+            <FormInput label={t('auth.login.identifier')} icon={UserRound} autoComplete="username" autoFocus required error={errors.identifier?.message}
+              {...register('identifier', { required: t('auth.login.identifier_required') })} />
+            <PasswordInput label={t('fields.password')} required autoComplete="current-password" error={errors.password?.message} {...register('password', { required: t('auth.login.password_required') })} />
+            <div className="row end"><Link to="/forgot-password" className="small">{t('auth.login.forgot')}</Link></div>
+            <button className="btn btn-primary btn-lg btn-block" disabled={isSubmitting}>{isSubmitting ? <span className="spinner" /> : <LogIn />} {t('auth.login.submit')}</button>
+          </form>
+          <p className="small muted login-foot">{t('auth.login.new_agent')} <Link to="/register">{t('auth.login.create_account')}</Link></p>
+        </div>
+      </main>
+    </div>
   )
 }

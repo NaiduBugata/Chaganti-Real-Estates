@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '../../src/context/ThemeContext'
+import { TourTarget } from '../../src/features/tour/AppTour'
 
 type Icon = keyof typeof Ionicons.glyphMap
 const TABS: { name: string; label: string; icon: Icon; active: Icon }[] = [
@@ -36,7 +37,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: t(tab.label),
           // Long Telugu labels (e.g. Buyers) shrink to fit instead of being cut off with an ellipsis.
           tabBarLabel: ({ color }) => <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: color as string, fontSize: 11.5, fontWeight: '600', paddingHorizontal: 2 }}>{t(tab.label)}</Text>,
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? tab.active : tab.icon} size={24} color={color as string} />,
+          tabBarIcon: ({ color, focused }) => <TourTarget name={`tab:${tab.name}`}><Ionicons name={focused ? tab.active : tab.icon} size={24} color={color as string} /></TourTarget>,
         }} />
       ))}
     </Tabs>

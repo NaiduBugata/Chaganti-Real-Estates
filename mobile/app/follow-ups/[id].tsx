@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Linking, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Clipboard from 'expo-clipboard'
 import { useTranslation } from 'react-i18next'
@@ -51,10 +51,13 @@ function Details({ id }: { id: string }) {
           <ReminderLine f={f} />
           {f.description ? <T variant="small">{f.description}</T> : null}
           {number ? (
-            <Row gap={space.sm}>
-              <Button style={{ flex: 1 }} icon="call" title={t('call_now.call')} onPress={() => dial(number)} />
-              <Button kind="secondary" icon="copy-outline" title={t('call_now.copy')} onPress={async () => { await Clipboard.setStringAsync(number); toast.success(t('call.copied')) }} />
-            </Row>
+            <View style={{ gap: space.sm }}>
+              <Row gap={space.sm}>
+                <Button style={{ flex: 1 }} icon="call" title={t('call_now.call')} onPress={() => dial(number)} />
+                <Button style={{ flex: 1 }} kind="secondary" icon="chatbubble-outline" title={t('call_now.message')} onPress={() => Linking.openURL(`sms:${number}`).catch(() => {})} />
+              </Row>
+              <Button kind="ghost" icon="copy-outline" title={t('call_now.copy')} onPress={async () => { await Clipboard.setStringAsync(number); toast.success(t('call.copied')) }} />
+            </View>
           ) : f.contact?.missing ? <T variant="xs" muted>{t('call_now.contact_removed')}</T> : null}
           {recordPath ? <Button kind="ghost" icon="open-outline" title={t('actions.view')} onPress={() => router.push(recordPath as any)} /> : null}
         </Card>

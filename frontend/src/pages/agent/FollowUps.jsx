@@ -251,7 +251,7 @@ export default function FollowUps() {
           <select className="select input-sm" value={flt.followup_type} onChange={setF('followup_type')} aria-label={t('followups.type')}>
             <option value="">{t('followups.all_types')}</option>{options('followup_types').map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
           <select className="select input-sm" value={flt.related_type} onChange={setF('related_type')} aria-label={t('followups.related_to')}>
-            <option value="">{t('followups.all_related')}</option>{['seller', 'buyer', 'property', 'none'].map((r) => <option key={r} value={r}>{t(`followups.related_types.${r}`)}</option>)}</select>
+            <option value="">{t('followups.all_related')}</option>{['seller', 'buyer', 'other', 'property', 'none'].map((r) => <option key={r} value={r}>{t(`followups.related_types.${r}`)}</option>)}</select>
           {mode === 'list' && <>
             <input type="date" className="input input-sm" value={flt.date_from} onChange={setF('date_from')} aria-label={t('followups.from_date')} title={t('followups.from_date')} />
             <input type="date" className="input input-sm" value={flt.date_to} onChange={setF('date_to')} aria-label={t('followups.to_date')} title={t('followups.to_date')} />

@@ -9,7 +9,7 @@ import { clearTeluguCache } from '../features/share/telugu'
 
 export type User = {
   id: string; full_name: string; email?: string; mobile?: string; status?: string; agent_id?: string; photo_url?: string | null
-  display_name_te?: string | null; preferences?: { theme?: string; language?: Lang; language_selected?: boolean; notifications?: Record<string, boolean> }
+  display_name_te?: string | null; preferences?: { theme?: string; language?: Lang; language_selected?: boolean; tour_completed?: boolean; notifications?: Record<string, boolean> }
   [k: string]: any
 }
 

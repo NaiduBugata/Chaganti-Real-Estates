@@ -1183,3 +1183,73 @@ body:has(.bottom-nav) .toasts { bottom: calc(80px + env(safe-area-inset-bottom))
 @media (max-width: 760px) { .settings-grid { grid-template-columns: 1fr; } }
 .acct-danger { display: flex; justify-content: center; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--border); }
 .acct-danger .btn { min-width: 200px; justify-content: center; }
+
+/* Notification popup: compact rows, scrolls inside, "View all" pinned at the bottom. */
+.notif-panel { display: flex; flex-direction: column; width: min(380px, calc(100vw - 16px)); max-height: min(520px, calc(100dvh - 88px)); overflow: hidden; z-index: 60; }
+.notif-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.notif-list { overflow-y: auto; overflow-x: hidden; flex: 1 1 auto; overscroll-behavior: contain; }
+.notif-panel .notif-item { align-items: flex-start; gap: 10px; padding: 10px 14px; }
+.notif-ico { width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; flex-shrink: 0; background: var(--primary-soft); color: var(--primary); }
+.notif-ico svg { width: 16px; height: 16px; }
+.notif-title { font-size: .84rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.notif-msg { font-size: .76rem; color: var(--text-secondary); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.notif-time { font-size: .7rem; color: var(--text-muted, var(--text-secondary)); margin-top: 2px; }
+.notif-panel .notif-item .dot { margin-top: 5px; }
+.notif-empty { display: grid; justify-items: center; gap: 6px; padding: 28px 16px; color: var(--text-secondary); font-size: .85rem; }
+.notif-empty svg { width: 22px; height: 22px; opacity: .6; }
+.notif-all { display: block; text-align: center; padding: 10px; font-size: .84rem; font-weight: 600; color: var(--primary); border-top: 1px solid var(--border); text-decoration: none; }
+.notif-all:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+@media (max-width: 520px) { .notif-panel { position: fixed; top: 60px; left: 8px; right: 8px; width: auto; max-width: none; } }
+
+/* Official logo */
+.brand-logo { display: block; flex-shrink: 0; border-radius: 10px; box-shadow: 0 2px 8px rgba(18, 72, 60, .22); }
+
+/* Language menu (public and sign-in pages): current language + arrow, small popup with both languages */
+.lang-menu { position: relative; display: inline-flex; }
+.lang-menu-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 8px 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
+.lang-menu-btn:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.lang-menu-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lang-menu-btn .ms { color: var(--primary); } .lang-menu-btn .ms:last-child { color: var(--text-secondary); transition: transform .15s; } .lang-menu-btn .ms.up { transform: rotate(180deg); }
+.lang-menu-btn [lang="te"], .lang-menu-pop [lang="te"] { font-family: "Noto Sans Telugu", var(--font); }
+.lang-menu-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 70; min-width: 168px; padding: 6px; border-radius: 12px;
+  background: var(--glass-strong, var(--surface)); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border, var(--border)); box-shadow: var(--shadow); display: grid; gap: 2px; }
+.lang-menu-pop button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 8px;
+  background: none; color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 560; cursor: pointer; text-align: left; }
+.lang-menu-pop button:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
+.lang-menu-pop button.on { color: var(--primary); font-weight: 650; } .lang-menu-pop button .ms { color: var(--primary); }
+
+/* Agent sign-in: one centred glass card below the navbar */
+.login-page { min-height: 100dvh; display: flex; flex-direction: column; }
+.login-wrap { flex: 1; display: grid; place-items: center; padding: clamp(16px, 4dvh, 40px) clamp(12px, 3vw, 24px); }
+.login-card { width: min(100%, 420px); display: grid; gap: 18px; padding: clamp(22px, 3.2vw, 32px); border-radius: 18px;
+  background: var(--glass-strong, var(--surface)); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border, var(--border)); box-shadow: var(--glass-highlight, none), var(--shadow); }
+.login-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.login-brand strong { font-size: 1.12rem; letter-spacing: -0.01em; }
+.login-brand .login-tag { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; margin-top: 2px; }
+.login-head { text-align: center; }
+.login-head h1 { font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; }
+.login-head p { margin-top: 4px; }
+.login-card form { display: grid; gap: 14px; }
+.login-foot { text-align: center; }
+
+/* Guided app tour: spotlight on the real element, small card beside it */
+.tour-layer { position: fixed; inset: 0; z-index: 400; }
+.tour-dim { position: fixed; inset: 0; background: rgba(8, 20, 16, .58); }
+.tour-hole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(8, 20, 16, .58), 0 0 0 2px #5FD3A1; transition: left .22s, top .22s, width .22s, height .22s; pointer-events: none; }
+.tour-card { position: fixed; display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: var(--surface); color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border)); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); transition: left .22s, top .22s; }
+.tour-card h3 { font-size: 1.02rem; font-weight: 680; line-height: 1.3; }
+.tour-card p { font-size: .9rem; color: var(--text-secondary); line-height: 1.5; }
+.tour-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-count { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+.tour-skip { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.tour-skip:hover { color: var(--text-primary); }
+.tour-dots { display: flex; gap: 5px; } .tour-dots span { width: 6px; height: 6px; border-radius: 99px; background: var(--border); transition: width .2s; }
+.tour-dots span.done { background: color-mix(in srgb, var(--primary) 45%, var(--border)); } .tour-dots span.on { width: 18px; background: var(--primary); }
+.tour-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.tour-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border)); }
+.tour-start .btn { gap: 6px; }

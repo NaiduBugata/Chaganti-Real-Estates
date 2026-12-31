@@ -3,7 +3,7 @@
     "name": "Chaganti Real Estate",
     "slug": "chaganti-real-estate",
     "scheme": "chaganti",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -20,14 +20,25 @@
     },
     "android": {
       "package": "com.chaganti.realestate",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#12483C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": ["android.permission.CAMERA"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
@@ -41,10 +52,13 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160,
+          "imageWidth": 220,
           "resizeMode": "contain",
           "backgroundColor": "#F4F6F8",
-          "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#1C2523" }
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#1C2523"
+          }
         }
       ],
       "expo-localization",
@@ -64,9 +78,20 @@
           "savePhotosPermission": "Save property advertisements to your photos.",
           "isAccessMediaLocationEnabled": false
         }
+      ],
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "reminders"
+        }
       ]
     ],
-    "experiments": { "typedRoutes": false },
-    "extra": { "eas": {} }
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "eas": {}
+    }
   }
 }

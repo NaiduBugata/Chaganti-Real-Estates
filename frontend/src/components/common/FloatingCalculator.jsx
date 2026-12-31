@@ -44,7 +44,7 @@ export function FloatingCalculatorButton() {
   const { pathname } = useLocation()
   if (!ctx || pathname === '/home') return null
   return (
-    <button type="button" className="calc-fab" onClick={ctx.open} title={t('areaCalc.open')} aria-label={t('areaCalc.open')}>
+    <button type="button" className="calc-fab" data-tour="calc" onClick={ctx.open} title={t('areaCalc.open')} aria-label={t('areaCalc.open')}>
       <Calculator />
     </button>
   )
